@@ -1,8 +1,29 @@
 import type { EntityStatus } from '../types/iiot';
 
 export type Locale = 'zh-CN' | 'en-US';
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'system' | 'light' | 'dark';
+export type ResolvedTheme = 'light' | 'dark';
 export type RiskLevel = 'L0' | 'L1' | 'L2' | 'L3';
+
+export function parseThemeMode(raw: string | null | undefined): ThemeMode {
+  if (raw === 'light' || raw === 'dark' || raw === 'system') {
+    return raw;
+  }
+  return 'system';
+}
+
+export function resolveThemeMode(mode: ThemeMode, systemPrefersDark: boolean): ResolvedTheme {
+  if (mode === 'system') {
+    return systemPrefersDark ? 'dark' : 'light';
+  }
+  return mode;
+}
+
+export function getNextThemeMode(current: ThemeMode): ThemeMode {
+  if (current === 'system') return 'light';
+  if (current === 'light') return 'dark';
+  return 'system';
+}
 
 export interface SignalBarInfo {
   bars: 0 | 1 | 2 | 3 | 4;
@@ -92,6 +113,14 @@ export const I18N_DICTIONARY: Record<string, string> = {
   '网格': 'Grid',
   '列表': 'List',
   '关闭弹窗': 'Close dialog',
+  '外观主题': 'Appearance',
+  '跟随系统': 'System',
+  '日间模式': 'Light',
+  '夜间模式': 'Dark',
+  '日间': 'Light',
+  '夜间': 'Dark',
+  '系统': 'System',
+  '切换外观主题': 'Switch Appearance',
 
   // Level 1 Navigation
   '项目空间': 'Project Spaces',

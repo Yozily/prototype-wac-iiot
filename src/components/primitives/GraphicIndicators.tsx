@@ -67,11 +67,11 @@ export function StatusBeacon({
         className
       )}
     >
-      <span className="relative inline-flex h-2.5 w-2.5 items-center justify-center shrink-0">
+      <span className="relative inline-flex h-4 w-4 items-center justify-center shrink-0 overflow-hidden">
         {animated && (
           <span
             className={cn(
-              'absolute inset-0 rounded-full animate-status-beacon',
+              'absolute h-1.5 w-1.5 rounded-full animate-status-beacon',
               tone.halo
             )}
           />

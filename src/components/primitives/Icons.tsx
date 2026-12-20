@@ -35,6 +35,7 @@ export { Link2 as Webhook } from 'reicon-react/icons/Link2';
 export { LinkBroken } from 'reicon-react/icons/LinkBroken';
 export { List } from 'reicon-react/icons/List';
 export { Lock } from 'reicon-react/icons/Lock';
+export { DarkLight as ThemeAuto } from 'reicon-react/icons/DarkLight';
 export { Moon } from 'reicon-react/icons/Moon';
 export { Play } from 'reicon-react/icons/Play';
 export { Plug as PlugZap } from 'reicon-react/icons/Plug';

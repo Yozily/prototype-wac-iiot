@@ -198,7 +198,7 @@ export function CommandPaletteModal({
 
         <div className="max-h-[380px] overflow-y-auto p-2">
           {results.length === 0 ? (
-            <div className="py-10 text-center text-[12.5px] text-[#71717A]">
+            <div className="py-10 text-center text-[12.5px] text-muted-foreground">
               未找到匹配「{query}」的空间、设备或通道资源
             </div>
           ) : (
@@ -208,31 +208,31 @@ export function CommandPaletteModal({
                   key={item.id}
                   type="button"
                   onClick={item.onSelect}
-                  className="w-full px-3 py-2 rounded-[8px] flex items-center justify-between gap-3 text-left hover:bg-[#EFEFF2]/80 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2 rounded-[8px] flex items-center justify-between gap-3 text-left hover:bg-accent focus-visible:bg-accent focus-visible:outline-none transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
                     <span className="w-5 h-5 inline-flex items-center justify-center shrink-0">
                       {item.icon}
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[13px] font-medium text-[#111113] truncate">
+                      <span className="block text-[13px] font-medium text-foreground truncate">
                         {item.title}
                       </span>
-                      <span className="block text-[11.5px] text-[#71717A] font-num truncate">
+                      <span className="block text-[11.5px] text-muted-foreground font-num truncate">
                         {item.subtitle}
                       </span>
                     </span>
                   </span>
-                  <span className="text-[11px] text-[#71717A] shrink-0">{item.group}</span>
+                  <span className="text-[11px] text-muted-foreground shrink-0">{item.group}</span>
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        <div className="px-4 py-2 border-t border-[#EAEAEF] bg-[#FAFAFA] flex items-center justify-between text-[11px] text-[#71717A]">
+        <div className="px-4 py-2 border-t border-border bg-muted/50 flex items-center justify-between text-[11px] text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <FolderKanban className="w-3.5 h-3.5 text-[#4F46E5]" />
+            <FolderKanban className="w-3.5 h-3.5 text-jewel-indigo" />
             <span>支持跨空间定位设备并直达 Level 3 详情工作台</span>
           </span>
           <span className="font-num">{results.length} 条结果</span>

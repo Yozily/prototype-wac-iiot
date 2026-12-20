@@ -201,7 +201,7 @@ export function SpacesView({
             <th className="py-2.5 px-3 font-medium whitespace-nowrap">{t('设备在线', 'Online')}</th>
             <th className="py-2.5 px-3 font-medium whitespace-nowrap">{t('专有通道')}</th>
             <th className="py-2.5 px-3 font-medium whitespace-nowrap">{t('24h 心跳', '24h Pulse')}</th>
-            <th className="py-2.5 pl-3 font-medium text-right whitespace-nowrap">{t('状态', 'Status')}</th>
+            <th className="py-2.5 pl-3 pr-1 font-medium text-right whitespace-nowrap">{t('状态', 'Status')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -240,7 +240,7 @@ export function SpacesView({
                 <td className="py-2 px-3 text-[12px] font-num text-foreground whitespace-nowrap">
                   {sp.heartbeat24h.toFixed(1)}%
                 </td>
-                <td className="py-2 pl-3 text-right whitespace-nowrap">
+                <td className="py-2 pl-3 pr-1 text-right whitespace-nowrap">
                   <div className="inline-flex justify-end">
                     <StatusBeacon status={sp.status} label={sp.statusLabel} compact />
                   </div>

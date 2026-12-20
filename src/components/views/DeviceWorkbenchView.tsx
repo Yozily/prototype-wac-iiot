@@ -889,7 +889,7 @@ export function DeviceWorkbenchView({
                       delete next[k];
                       onUpdateDeviceTags(next);
                     }}
-                    className="w-7 h-7 rounded-[6px] inline-flex items-center justify-center text-muted-foreground hover:text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                    className="w-7 h-7 rounded-[6px] inline-flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

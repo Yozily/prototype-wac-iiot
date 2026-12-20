@@ -32,6 +32,7 @@ import {
   SlidersHorizontal,
   Sun,
   TableProperties,
+  ThemeAuto,
   Users,
   Webhook,
 } from '../primitives/Icons';
@@ -47,6 +48,7 @@ import { Button } from '../ui/button';
 import { Sheet } from '../ui/sheet';
 import { cn } from '../../lib/utils';
 import { computeScopeTransitionDirection } from '../../utils/iiotLogic';
+import type { ThemeMode } from '../../utils/visualMetrics';
 
 export interface BreadcrumbItem {
   label: string;
@@ -217,20 +219,16 @@ export function ThreePaneShell({
   toastMessage?: string | null;
   children: React.ReactNode;
 }) {
-  const { theme, toggleTheme, locale, toggleLocale, t } = useAppPreferences();
+  const { theme, resolvedTheme, setTheme, locale, toggleLocale, t } = useAppPreferences();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
-    'product-access': true,
-    alarms: true,
-    northbound: false,
-    ops: true,
-    settings: false,
-  });
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const [openGroupId, setOpenGroupId] = useState<string | null>(null);
 
   const switcherRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+  const themeMenuRef = useRef<HTMLDivElement>(null);
 
   const scopeKey = scope === 'platform' ? 'platform' : `space:${activeSpace.id}`;
   const viewKey = `${scopeKey}:${scope === 'platform' ? level1Route : level2Route}`;
@@ -275,38 +273,60 @@ export function ThreePaneShell({
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
         setProfileMenuOpen(false);
       }
+      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSwitcherOpen(false);
+        setProfileMenuOpen(false);
+        setThemeMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   useEffect(() => {
-    if (scope !== 'space') return;
-    if (['products', 'drivers', 'point-templates', 'channels'].includes(level2Route)) {
-      setOpenGroups((prev) => ({ ...prev, 'product-access': true }));
-    } else if (['alarms-active', 'alarms-history', 'alarm-rules'].includes(level2Route)) {
-      setOpenGroups((prev) => ({ ...prev, alarms: true }));
-    } else if (['northbound-apps', 'northbound-subs', 'northbound-replay'].includes(level2Route)) {
-      setOpenGroups((prev) => ({ ...prev, northbound: true }));
-    } else if (['ops-approvals', 'ops-linkage', 'ops-observability', 'ops-audit'].includes(level2Route)) {
-      setOpenGroups((prev) => ({ ...prev, ops: true }));
-    } else if (['settings-members', 'settings-sharing', 'settings-storage', 'settings-info'].includes(level2Route)) {
-      setOpenGroups((prev) => ({ ...prev, settings: true }));
+    if (scope !== 'space') {
+      setOpenGroupId(null);
+      return;
     }
-  }, [scope, level2Route]);
+    if (['products', 'drivers', 'point-templates', 'channels'].includes(level2Route)) {
+      setOpenGroupId('product-access');
+    } else if (['alarms-active', 'alarms-history', 'alarm-rules'].includes(level2Route)) {
+      setOpenGroupId('alarms');
+    } else if (['northbound-apps', 'northbound-subs', 'northbound-replay'].includes(level2Route)) {
+      setOpenGroupId('northbound');
+    } else if (['ops-approvals', 'ops-linkage', 'ops-observability', 'ops-audit'].includes(level2Route)) {
+      setOpenGroupId('ops');
+    } else if (['settings-members', 'settings-sharing', 'settings-storage', 'settings-info'].includes(level2Route)) {
+      setOpenGroupId('settings');
+    } else {
+      setOpenGroupId(null);
+    }
+  }, [scope, activeSpace.id, level2Route]);
 
   const toggleGroup = (id: string) => {
-    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+    setOpenGroupId((prev) => (prev === id ? null : id));
   };
 
-  const iconTone = (active: boolean, size: 'md' | 'sm' = 'md') =>
-    cn(
+  const navIconProps = (active: boolean, size: 'md' | 'sm' = 'md') => ({
+    weight: (active ? 'Filled' : 'Outline') as 'Filled' | 'Outline',
+    strokeWidth: active ? undefined : size === 'md' ? 1.85 : 1.8,
+    className: cn(
       size === 'md' ? 'w-[16px] h-[16px]' : 'w-[14px] h-[14px]',
-      'shrink-0 transition-colors duration-150',
+      'shrink-0 transition-all duration-150',
       active
-        ? 'text-jewel-cobalt'
+        ? 'text-jewel-cobalt scale-[1.03]'
         : 'text-muted-foreground group-hover:text-foreground/80'
-    );
+    ),
+  });
 
   const level1Items: {
     route: Level1Route;
@@ -318,24 +338,24 @@ export function ThreePaneShell({
       route: 'spaces',
       label: '项目空间',
       count: counts.spaces,
-      renderIcon: (active) => <FolderKanban className={iconTone(active)} strokeWidth={1.85} />,
+      renderIcon: (active) => <FolderKanban {...navIconProps(active)} />,
     },
     {
       route: 'shared-endpoints',
       label: '共享接入端点',
       count: counts.sharedEndpoints,
-      renderIcon: (active) => <Network className={iconTone(active)} strokeWidth={1.85} />,
+      renderIcon: (active) => <Network {...navIconProps(active)} />,
     },
     {
       route: 'public-templates',
       label: '公共产品模板库',
       count: counts.publicTemplates,
-      renderIcon: (active) => <Boxes className={iconTone(active)} strokeWidth={1.85} />,
+      renderIcon: (active) => <Boxes {...navIconProps(active)} />,
     },
     {
       route: 'platform-audit',
       label: '全平台审计',
-      renderIcon: (active) => <ShieldCheck className={iconTone(active)} strokeWidth={1.85} />,
+      renderIcon: (active) => <ShieldCheck {...navIconProps(active)} />,
     },
   ];
 
@@ -343,130 +363,130 @@ export function ThreePaneShell({
     {
       id: 'product-access',
       label: '产品与接入',
-      renderIcon: (active) => <Layers className={iconTone(active)} strokeWidth={1.85} />,
+      renderIcon: (active) => <Layers {...navIconProps(active)} />,
       children: [
         {
           route: 'products',
           label: '产品管理',
-          renderIcon: (active) => <Boxes className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <Boxes {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'drivers',
           label: '驱动与解析',
-          renderIcon: (active) => <FileCode2 className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <FileCode2 {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'point-templates',
           label: '工业点位模板',
-          renderIcon: (active) => <TableProperties className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <TableProperties {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'channels',
           label: '接入通道',
           count: counts.channels,
-          renderIcon: (active) => <PlugZap className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <PlugZap {...navIconProps(active, 'sm')} />,
         },
       ],
     },
     {
       id: 'alarms',
       label: '告警中心',
-      renderIcon: (active) => <BellRing className={iconTone(active)} strokeWidth={1.85} />,
+      renderIcon: (active) => <BellRing {...navIconProps(active)} />,
       children: [
         {
           route: 'alarms-active',
           label: '活动告警',
           count: counts.activeAlarms,
-          renderIcon: (active) => <ShieldAlert className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <ShieldAlert {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'alarms-history',
           label: '历史告警',
-          renderIcon: (active) => <History className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <History {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'alarm-rules',
           label: '告警规则',
-          renderIcon: (active) => <SlidersHorizontal className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <SlidersHorizontal {...navIconProps(active, 'sm')} />,
         },
       ],
     },
     {
       id: 'northbound',
       label: '北向开放',
-      renderIcon: (active) => <Radio className={iconTone(active)} strokeWidth={1.85} />,
+      renderIcon: (active) => <Radio {...navIconProps(active)} />,
       children: [
         {
           route: 'northbound-apps',
           label: '外部应用与租约',
-          renderIcon: (active) => <KeyRound className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <KeyRound {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'northbound-subs',
           label: '订阅与死信',
           count: counts.dlqCount > 0 ? counts.dlqCount : undefined,
-          renderIcon: (active) => <Webhook className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <Webhook {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'northbound-replay',
           label: '游标补数调试',
-          renderIcon: (active) => <RefreshCcw className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <RefreshCcw {...navIconProps(active, 'sm')} />,
         },
       ],
     },
     {
       id: 'ops',
       label: '运维与安全',
-      renderIcon: (active) => <ShieldCheck className={iconTone(active)} strokeWidth={1.85} />,
+      renderIcon: (active) => <ShieldCheck {...navIconProps(active)} />,
       children: [
         {
           route: 'ops-approvals',
           label: 'L2 双人审批',
           count: counts.pendingApprovals > 0 ? counts.pendingApprovals : undefined,
-          renderIcon: (active) => <ShieldAlert className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <ShieldAlert {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'ops-linkage',
           label: '联动与熔断',
-          renderIcon: (active) => <GitBranch className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <GitBranch {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'ops-observability',
           label: 'L1~L5 链路观测',
-          renderIcon: (active) => <Activity className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <Activity {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'ops-audit',
           label: '反控审计',
-          renderIcon: (active) => <ShieldCheck className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <ShieldCheck {...navIconProps(active, 'sm')} />,
         },
       ],
     },
     {
       id: 'settings',
       label: '空间设置',
-      renderIcon: (active) => <Settings className={iconTone(active)} strokeWidth={1.85} />,
+      renderIcon: (active) => <Settings {...navIconProps(active)} />,
       children: [
         {
           route: 'settings-members',
           label: '成员与角色',
-          renderIcon: (active) => <Users className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <Users {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'settings-sharing',
           label: '跨空间共享',
           count: counts.pendingShares > 0 ? counts.pendingShares : undefined,
-          renderIcon: (active) => <Share2 className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <Share2 {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'settings-storage',
           label: '存储与保留策略',
-          renderIcon: (active) => <HardDrive className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <HardDrive {...navIconProps(active, 'sm')} />,
         },
         {
           route: 'settings-info',
           label: '空间信息与移交',
-          renderIcon: (active) => <FolderKanban className={iconTone(active, 'sm')} strokeWidth={1.8} />,
+          renderIcon: (active) => <FolderKanban {...navIconProps(active, 'sm')} />,
         },
       ],
     },
@@ -803,7 +823,7 @@ export function ThreePaneShell({
                           />
                         )}
                         <span className="relative z-10 flex items-center gap-2.5 min-w-0">
-                          <Cpu className={iconTone(level2Route === 'devices')} strokeWidth={1.85} />
+                          <Cpu {...navIconProps(level2Route === 'devices')} />
                           <span className="truncate">{t('设备管理', 'Devices')}</span>
                         </span>
                         <span
@@ -819,7 +839,7 @@ export function ThreePaneShell({
 
                     {/* Modules 2–6: Staggered Collapsible Accordions */}
                     {level2Groups.map((group) => {
-                      const isOpen = !!openGroups[group.id];
+                      const isOpen = openGroupId === group.id;
                       const hasActiveChild = group.children.some((c) => c.route === level2Route);
                       const groupHighlighted = hasActiveChild && !isOpen;
 
@@ -952,6 +972,56 @@ export function ThreePaneShell({
                       <div>{t('角色：平台治理员 / SpaceAdmin')}</div>
                       <div>{t('二次认证：硬件 MFA 令牌已绑定')}</div>
                       <div>{t('审计追踪：全操作不可篡改签名')}</div>
+                    </div>
+                    <div className="pt-1 space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                        <span>{t('外观主题')}</span>
+                        <span className="text-[10.5px]">
+                          {theme === 'system'
+                            ? `${t('跟随系统')} · ${resolvedTheme === 'dark' ? t('夜间') : t('日间')}`
+                            : theme === 'dark'
+                            ? t('夜间模式')
+                            : t('日间模式')}
+                        </span>
+                      </div>
+                      <div
+                        role="radiogroup"
+                        aria-label={t('外观主题')}
+                        className="grid grid-cols-3 gap-0.5 p-0.5 rounded-[8px] bg-secondary/80 border border-border"
+                      >
+                        {(
+                          [
+                            { value: 'light' as ThemeMode, label: '日间', fullLabel: '日间模式', Icon: Sun, activeColor: 'text-jewel-amber' },
+                            { value: 'dark' as ThemeMode, label: '夜间', fullLabel: '夜间模式', Icon: Moon, activeColor: 'text-jewel-indigo' },
+                            { value: 'system' as ThemeMode, label: '系统', fullLabel: '跟随系统', Icon: ThemeAuto, activeColor: 'text-foreground' },
+                          ] as const
+                        ).map(({ value, label, fullLabel, Icon, activeColor }) => {
+                          const selected = theme === value;
+                          return (
+                            <button
+                              key={value}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              aria-label={t(fullLabel)}
+                              title={t(fullLabel)}
+                              onClick={() => setTheme(value)}
+                              className={cn(
+                                'h-7 rounded-[6px] px-1 inline-flex items-center justify-center gap-1 text-[11px] transition-all duration-150 cursor-pointer',
+                                selected
+                                  ? 'bg-background text-foreground font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                                  : 'text-muted-foreground hover:text-foreground'
+                              )}
+                            >
+                              <Icon
+                                weight={selected ? 'Filled' : 'Outline'}
+                                className={cn('w-3 h-3 shrink-0', selected ? activeColor : 'text-muted-foreground')}
+                              />
+                              <span className="whitespace-nowrap">{t(label)}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                     <Button
                       type="button"
@@ -1088,29 +1158,120 @@ export function ThreePaneShell({
                 <span>{locale === 'zh-CN' ? '中' : 'EN'}</span>
               </Button>
 
-              <Button
-                type="button"
-                variant="icon-ghost"
-                size="icon"
-                aria-label={
-                  theme === 'dark'
-                    ? t('切换日间模式', 'Switch to Light Mode')
-                    : t('切换夜间模式', 'Switch to Dark Mode')
-                }
-                title={
-                  theme === 'dark'
-                    ? t('切换日间模式', 'Switch to Light Mode')
-                    : t('切换夜间模式', 'Switch to Dark Mode')
-                }
-                onClick={toggleTheme}
-                className="group"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="w-[15px] h-[15px] text-jewel-amber transition-transform duration-300 group-hover:rotate-45" />
-                ) : (
-                  <Moon className="w-[15px] h-[15px] text-jewel-indigo transition-transform duration-300 group-hover:-rotate-12" />
-                )}
-              </Button>
+              <div className="relative" ref={themeMenuRef}>
+                <Button
+                  type="button"
+                  variant="icon-ghost"
+                  size="icon"
+                  aria-haspopup="menu"
+                  aria-expanded={themeMenuOpen}
+                  aria-label={
+                    theme === 'system'
+                      ? `${t('切换外观主题')}（${t('跟随系统')}）`
+                      : theme === 'dark'
+                      ? `${t('切换外观主题')}（${t('夜间模式')}）`
+                      : `${t('切换外观主题')}（${t('日间模式')}）`
+                  }
+                  title={
+                    theme === 'system'
+                      ? `${t('外观主题')}：${t('跟随系统')}（${resolvedTheme === 'dark' ? t('夜间') : t('日间')}）`
+                      : theme === 'dark'
+                      ? `${t('外观主题')}：${t('夜间模式')}`
+                      : `${t('外观主题')}：${t('日间模式')}`
+                  }
+                  onClick={() => setThemeMenuOpen((v) => !v)}
+                  className={cn('group', themeMenuOpen && 'bg-accent text-foreground')}
+                >
+                  {theme === 'system' ? (
+                    <ThemeAuto className="w-[15px] h-[15px] text-foreground/80 transition-transform duration-300 group-hover:rotate-180" />
+                  ) : theme === 'dark' ? (
+                    <Moon className="w-[15px] h-[15px] text-jewel-indigo transition-transform duration-300 group-hover:-rotate-12" />
+                  ) : (
+                    <Sun className="w-[15px] h-[15px] text-jewel-amber transition-transform duration-300 group-hover:rotate-45" />
+                  )}
+                </Button>
+
+                <AnimatePresence>
+                  {themeMenuOpen && (
+                    <motion.div
+                      key="theme-menu-popover"
+                      role="menu"
+                      aria-label={t('外观主题')}
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: EASE_QUINT }}
+                      className="absolute right-0 top-[calc(100%+6px)] z-50 w-[176px] rounded-[10px] bg-popover border border-border shadow-xs p-1 space-y-0.5"
+                    >
+                      {(
+                        [
+                          {
+                            value: 'light' as ThemeMode,
+                            label: '日间模式',
+                            Icon: Sun,
+                            activeColor: 'text-jewel-amber',
+                          },
+                          {
+                            value: 'dark' as ThemeMode,
+                            label: '夜间模式',
+                            Icon: Moon,
+                            activeColor: 'text-jewel-indigo',
+                          },
+                          {
+                            value: 'system' as ThemeMode,
+                            label: '跟随系统',
+                            Icon: ThemeAuto,
+                            activeColor: 'text-foreground',
+                            hint: resolvedTheme === 'dark' ? t('夜间') : t('日间'),
+                          },
+                        ] as const
+                      ).map((opt) => {
+                        const selected = theme === opt.value;
+                        const Icon = opt.Icon;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={selected}
+                            onClick={() => {
+                              setTheme(opt.value);
+                              setThemeMenuOpen(false);
+                            }}
+                            className={cn(
+                              'w-full h-8 px-2.5 rounded-[7px] flex items-center justify-between gap-2 text-[12.5px] transition-colors duration-150 cursor-pointer',
+                              selected
+                                ? 'bg-sidebar-accent text-foreground font-medium'
+                                : 'text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground'
+                            )}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <Icon
+                                weight={selected ? 'Filled' : 'Outline'}
+                                className={cn(
+                                  'w-[14px] h-[14px] shrink-0',
+                                  selected ? opt.activeColor : 'text-muted-foreground'
+                                )}
+                              />
+                              <span className="truncate">{t(opt.label)}</span>
+                            </span>
+                            <span className="flex items-center gap-1.5 shrink-0">
+                              {'hint' in opt && opt.hint && (
+                                <span className="text-[11px] text-muted-foreground font-normal">
+                                  {opt.hint}
+                                </span>
+                              )}
+                              {selected && (
+                                <Check className="w-3.5 h-3.5 text-jewel-cobalt shrink-0" />
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
               <AnimatePresence mode="popLayout" initial={false} custom={dir}>
                 {primaryAction && (

@@ -230,3 +230,32 @@ test('computeScopeTransitionDirection returns +1 drill-in, -1 drill-out, and 0 l
   assert.equal(computeScopeTransitionDirection('platform', 'platform'), 0);
 });
 
+import {
+  parseThemeMode,
+  resolveThemeMode,
+  getNextThemeMode,
+} from './visualMetrics';
+
+test('parseThemeMode defaults to system and preserves valid light/dark/system values', () => {
+  assert.equal(parseThemeMode(null), 'system');
+  assert.equal(parseThemeMode(undefined), 'system');
+  assert.equal(parseThemeMode('invalid'), 'system');
+  assert.equal(parseThemeMode('system'), 'system');
+  assert.equal(parseThemeMode('light'), 'light');
+  assert.equal(parseThemeMode('dark'), 'dark');
+});
+
+test('resolveThemeMode follows system preference only when mode is system', () => {
+  assert.equal(resolveThemeMode('system', true), 'dark');
+  assert.equal(resolveThemeMode('system', false), 'light');
+  assert.equal(resolveThemeMode('light', true), 'light');
+  assert.equal(resolveThemeMode('dark', false), 'dark');
+});
+
+test('getNextThemeMode cycles system -> light -> dark -> system', () => {
+  assert.equal(getNextThemeMode('system'), 'light');
+  assert.equal(getNextThemeMode('light'), 'dark');
+  assert.equal(getNextThemeMode('dark'), 'system');
+});
+
+
