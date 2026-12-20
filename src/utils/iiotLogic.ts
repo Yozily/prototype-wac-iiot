@@ -320,11 +320,86 @@ export function collectGenericGroupPaths(devices: DeviceItem[]): string[] {
  * Extracts unique KV tag strings ("key=value") from devices.
  */
 export function collectUniqueTags(devices: DeviceItem[]): string[] {
+  return collectUniqueEntityTags(devices);
+}
+
+/**
+ * Extracts unique KV tag strings ("key=value") from any tagged entity collection.
+ */
+export function collectUniqueEntityTags(items: { tags: Record<string, string> }[]): string[] {
   const set = new Set<string>();
-  for (const dev of devices) {
-    for (const [k, v] of Object.entries(dev.tags)) {
+  for (const item of items) {
+    for (const [k, v] of Object.entries(item.tags)) {
       set.add(`${k}=${v}`);
     }
   }
-  return Array.from(set).sort();
+  return Array.from(set).sort((a, b) => a.localeCompare(b, 'zh-CN'));
 }
+
+/**
+ * Multi-select KV tag matcher:
+ * - Multiple values for the SAME key are OR-ed (e.g. vendor=台达 OR vendor=科星).
+ * - Selections across DIFFERENT keys are AND-ed (e.g. vendor=台达 AND protocol=Modbus-TCP).
+ */
+export function matchesSelectedKvTags(
+  tags: Record<string, string>,
+  selectedTags: string[]
+): boolean {
+  if (selectedTags.length === 0) return true;
+  const grouped = new Map<string, Set<string>>();
+  for (const raw of selectedTags) {
+    const idx = raw.indexOf('=');
+    if (idx <= 0) continue;
+    const key = raw.slice(0, idx);
+    const val = raw.slice(idx + 1);
+    if (!grouped.has(key)) grouped.set(key, new Set());
+    grouped.get(key)!.add(val);
+  }
+  for (const [key, allowedValues] of grouped.entries()) {
+    const actual = tags[key];
+    if (actual === undefined || !allowedValues.has(actual)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Splits a tag map into visible entries (up to maxVisible) and hidden overflow entries (+N).
+ */
+export function sliceVisibleKvTags(
+  tags: Record<string, string>,
+  maxVisible = 3
+): {
+  visible: [string, string][];
+  hidden: [string, string][];
+  overflowCount: number;
+} {
+  const entries = Object.entries(tags);
+  const visible = entries.slice(0, maxVisible);
+  const hidden = entries.slice(maxVisible);
+  return {
+    visible,
+    hidden,
+    overflowCount: hidden.length,
+  };
+}
+
+/**
+ * Computes spatial transition direction between platform governance ("platform")
+ * and workspace scopes ("space:<id>"):
+ *  +1 = drilling from platform into a specific workspace
+ *  -1 = returning from a workspace back to platform overview
+ *   0 = switching laterally between workspaces or staying in the same scope
+ */
+export function computeScopeTransitionDirection(
+  prevScopeKey: string,
+  nextScopeKey: string
+): 1 | -1 | 0 {
+  if (prevScopeKey === nextScopeKey) return 0;
+  if (prevScopeKey === 'platform' && nextScopeKey !== 'platform') return 1;
+  if (prevScopeKey !== 'platform' && nextScopeKey === 'platform') return -1;
+  return 0;
+}
+
+

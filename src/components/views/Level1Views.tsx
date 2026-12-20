@@ -21,7 +21,12 @@ import type {
   PublicProductTemplate,
   SharedEndpoint,
 } from '../../types/iiot';
-import { getOrbPreset, validateIpv4Cidr } from '../../utils/iiotLogic';
+import {
+  collectUniqueEntityTags,
+  getOrbPreset,
+  matchesSelectedKvTags,
+  validateIpv4Cidr,
+} from '../../utils/iiotLogic';
 import { generateDeterministicSparkline } from '../../utils/visualMetrics';
 import { useAppPreferences } from '../../contexts/AppPreferencesContext';
 import { Card } from '../ui/card';
@@ -34,6 +39,11 @@ import {
   RiskLevelBars,
   StatusBeacon,
 } from '../primitives/GraphicIndicators';
+import {
+  KvTagFilterBar,
+  KvTagInspectorSection,
+  KvTagPills,
+} from '../primitives/KvTagsPrimitives';
 import {
   EntityOrb,
   InspectorHeader,
@@ -770,17 +780,33 @@ export function PublicTemplatesView({
 }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('全部');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   const categories = ['全部', '物流自动化', '冷链温控', '电力计量', '工业PLC', '环境传感'];
+  const allTags = useMemo(() => collectUniqueEntityTags(templates), [templates]);
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]
+    );
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return templates.filter((t) => {
       if (category !== '全部' && t.category !== category) return false;
+      if (!matchesSelectedKvTags(t.tags, selectedTags)) return false;
       if (!q) return true;
-      return `${t.name} ${t.code} ${t.protocol} ${t.category}`.toLowerCase().includes(q);
+      const tagStr = Object.entries(t.tags)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(' ');
+      return `${t.name} ${t.code} ${t.protocol} ${t.category} ${tagStr}`
+        .toLowerCase()
+        .includes(q);
     });
-  }, [templates, query, category]);
+  }, [templates, query, category, selectedTags]);
+
+  const hasFilters = Boolean(query || category !== '全部' || selectedTags.length > 0);
 
   return (
     <div className="space-y-5">
@@ -806,33 +832,55 @@ export function PublicTemplatesView({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="relative flex-1 min-w-[200px] max-w-[300px]">
-          <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <Input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索模板名称、编号或规约…"
-            className="pl-8"
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-1 p-0.5 rounded-[8px] bg-[#F4F4F6] border border-[#EAEAEF]">
-          {categories.map((cat) => (
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 min-w-[200px] max-w-[300px]">
+            <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="搜索模板名称、编号、规约或标签…"
+              className="pl-8 text-[12px]"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-1 p-0.5 rounded-[8px] bg-secondary border border-border">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(cat)}
+                className={`h-7 px-2.5 rounded-[6px] text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  category === cat
+                    ? 'bg-card text-foreground shadow-2xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+          {hasFilters && (
             <button
-              key={cat}
               type="button"
-              onClick={() => setCategory(cat)}
-              className={`h-7 px-2.5 rounded-[6px] text-[12px] font-medium transition-colors cursor-pointer ${
-                category === cat
-                  ? 'bg-white text-[#111113] shadow-2xs'
-                  : 'text-[#71717A] hover:text-[#111113]'
-              }`}
+              onClick={() => {
+                setQuery('');
+                setCategory('全部');
+                setSelectedTags([]);
+              }}
+              className="h-8 px-2 text-[12px] text-muted-foreground hover:text-foreground cursor-pointer whitespace-nowrap"
             >
-              {cat}
+              重置
             </button>
-          ))}
+          )}
         </div>
+
+        <KvTagFilterBar
+          allTags={allTags}
+          selectedTags={selectedTags}
+          onToggleTag={toggleTag}
+          onClear={() => setSelectedTags([])}
+        />
       </div>
 
       <SectionGroupHeader
@@ -841,8 +889,12 @@ export function PublicTemplatesView({
         count={filtered.length}
       />
 
-      {viewMode === 'grid' ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-4">
+      {filtered.length === 0 ? (
+        <div className="rounded-[12px] border border-border py-14 text-center text-[13px] text-muted-foreground">
+          当前筛选条件下未找到匹配模板
+        </div>
+      ) : viewMode === 'grid' ? (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
           {filtered.map((tpl) => {
             const selected = tpl.id === selectedId;
             return (
@@ -852,31 +904,32 @@ export function PublicTemplatesView({
                 tabIndex={0}
                 onClick={() => onSelect(tpl.id)}
                 onKeyDown={(e) => e.key === 'Enter' && onSelect(tpl.id)}
-                className={`rounded-[12px] border px-4 py-3.5 transition-colors cursor-pointer ${
+                className={`rounded-[12px] border px-4 py-3.5 min-w-0 overflow-hidden transition-colors cursor-pointer ${
                   selected
-                    ? 'bg-[#FAFAFA] border-[#D4D4DC]'
-                    : 'bg-white border-[#EAEAEF] hover:border-[#D4D4DC]'
+                    ? 'bg-surface-selected border-border-hover'
+                    : 'bg-card border-border hover:border-border-hover'
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <EntityOrb preset={tpl.orb} size="md" />
+                <div className="flex items-center gap-3 min-w-0">
+                  <EntityOrb preset={tpl.orb} size="md" className="shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <div className="text-[13.5px] font-semibold text-[#111113] truncate">
+                    <div className="text-[13.5px] font-semibold text-foreground truncate">
                       {tpl.name}
                     </div>
-                    <div className="text-[11.5px] text-[#71717A] font-num truncate">
+                    <div className="text-[11.5px] text-muted-foreground font-num truncate">
                       {tpl.code} · {tpl.version}
                     </div>
                   </div>
                 </div>
-                <p className="mt-2.5 text-[12px] text-[#52525B] line-clamp-2 min-h-[36px]">
+                <p className="mt-2.5 text-[12px] text-muted-foreground line-clamp-2 min-h-[36px]">
                   {tpl.description}
                 </p>
-                <div className="mt-3 pt-2.5 border-t border-[#EAEAEF] flex items-center justify-between text-[11.5px] text-[#71717A]">
-                  <span>
+                <KvTagPills tags={tpl.tags} maxVisible={3} className="mt-2.5" />
+                <div className="mt-3 pt-2.5 border-t border-border flex items-center justify-between gap-2 text-[11.5px] text-muted-foreground">
+                  <span className="truncate">
                     {tpl.category} · {tpl.protocol}
                   </span>
-                  <span className="font-num text-[#3F3F46]">
+                  <span className="font-num text-foreground/80 whitespace-nowrap shrink-0">
                     {tpl.propertyCount} 属性 / {tpl.commandCount} 指令
                   </span>
                 </div>
@@ -886,12 +939,13 @@ export function PublicTemplatesView({
         </div>
       ) : (
         <div className="border-t border-b border-border overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left border-collapse">
+          <table className="w-full min-w-[820px] text-left border-collapse">
             <thead>
               <tr className="border-b border-border text-[12px] text-muted-foreground">
                 <th className="py-2.5 pr-4 font-medium whitespace-nowrap">模板名称</th>
                 <th className="py-2.5 px-3 font-medium whitespace-nowrap">分类</th>
                 <th className="py-2.5 px-3 font-medium whitespace-nowrap">接入规约</th>
+                <th className="py-2.5 px-3 font-medium whitespace-nowrap">KV 标签</th>
                 <th className="py-2.5 px-3 font-medium whitespace-nowrap">版本</th>
                 <th className="py-2.5 px-3 font-medium whitespace-nowrap">属性 / 指令</th>
                 <th className="py-2.5 pl-3 font-medium text-right whitespace-nowrap">复用空间</th>
@@ -921,6 +975,9 @@ export function PublicTemplatesView({
                   </td>
                   <td className="py-2 px-3 text-[12px] text-foreground/80 whitespace-nowrap">{tpl.category}</td>
                   <td className="py-2 px-3 text-[12px] font-num text-foreground/80 whitespace-nowrap">{tpl.protocol}</td>
+                  <td className="py-2 px-3 whitespace-nowrap">
+                    <KvTagPills tags={tpl.tags} maxVisible={3} nowrap />
+                  </td>
                   <td className="py-2 px-3 text-[12px] font-num text-muted-foreground whitespace-nowrap">{tpl.version}</td>
                   <td className="py-2 px-3 text-[12px] font-num text-foreground whitespace-nowrap">
                     {tpl.propertyCount} / {tpl.commandCount}
@@ -942,10 +999,12 @@ export function PublicTemplateInspector({
   template,
   onExportJson,
   onSyncToSpace,
+  onUpdateTags,
 }: {
   template: PublicProductTemplate;
   onExportJson: () => void;
   onSyncToSpace: () => void;
+  onUpdateTags: (nextTags: Record<string, string>) => void;
 }) {
   return (
     <div className="space-y-5">
@@ -976,6 +1035,8 @@ export function PublicTemplateInspector({
           { label: '模板说明', value: template.description },
         ]}
       />
+
+      <KvTagInspectorSection tags={template.tags} onUpdateTags={onUpdateTags} />
     </div>
   );
 }
@@ -1003,6 +1064,7 @@ export function TemplatePackageModal({
         version: 'v1.0.0',
         propertyCount: 16,
         commandCount: 3,
+        tags: { category: 'DTU网关', vendor: '塔石', protocol: 'MQTT-JSON' },
         description: '从外部产品包 JSON 导入的重载顶升 AGV 物模型与状态点表。',
       },
       null,
@@ -1021,6 +1083,7 @@ export function TemplatePackageModal({
         category: template.category,
         protocol: template.protocol,
         version: template.version,
+        tags: template.tags,
         properties: template.propertyCount,
         commands: template.commandCount,
         registers: template.registers,
@@ -1127,6 +1190,12 @@ export function TemplatePackageModal({
                   maintainer: '刘博阳',
                   updatedAt: '2026-12-19',
                   description: String(parsed.description ?? '通过 JSON 产品包导入的工业物模型模板。'),
+                  tags:
+                    parsed.tags && typeof parsed.tags === 'object' && !Array.isArray(parsed.tags)
+                      ? Object.fromEntries(
+                          Object.entries(parsed.tags).map(([k, v]) => [String(k), String(v)])
+                        )
+                      : { category: String(parsed.category ?? 'PLC'), protocol: String(parsed.protocol ?? 'Modbus-TCP') },
                   registers: template?.registers ?? [],
                 };
                 onImportConfirm(newTpl);

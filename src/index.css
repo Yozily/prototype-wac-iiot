@@ -38,9 +38,9 @@
   --sidebar-foreground: #3f3f46;
   --sidebar-primary: #111113;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #efeff2;
+  --sidebar-accent: #ebebef;
   --sidebar-accent-foreground: #111113;
-  --sidebar-border: #eaeaef;
+  --sidebar-border: #ececf0;
   --sidebar-ring: #2563eb;
 
   /* === 2. 5% 宝石微距彩标 === */
@@ -118,7 +118,7 @@
   --sidebar-foreground: #c8c8d2;
   --sidebar-primary: #f4f4f6;
   --sidebar-primary-foreground: #0c0c0f;
-  --sidebar-accent: #1e1e26;
+  --sidebar-accent: #21212b;
   --sidebar-accent-foreground: #f4f4f6;
   --sidebar-border: #21212a;
   --sidebar-ring: #3b82f6;
@@ -404,6 +404,34 @@ html.theme-transitioning *::after {
 
 .animate-status-beacon {
   animation: statusBeacon 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-sheet-in {
+  animation: sheetIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 180ms ease-out both;
 }
 
 .animate-flow-dash {

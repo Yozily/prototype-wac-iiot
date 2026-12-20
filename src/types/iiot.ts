@@ -106,6 +106,7 @@ export interface PublicProductTemplate {
   maintainer: string;
   updatedAt: string;
   description: string;
+  tags: Record<string, string>;
   registers: PointRegisterDef[];
 }
 
@@ -218,6 +219,7 @@ export interface SpaceProduct {
   driverName: string;
   updatedAt: string;
   status: EntityStatus;
+  tags: Record<string, string>;
 }
 
 export interface ParserDriver {

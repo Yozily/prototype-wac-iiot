@@ -173,3 +173,60 @@ test('translateText switches zh-CN and en-US labels cleanly', () => {
   assert.equal(translateText('华东仓 · 主空间', 'en-US'), 'East Hub · Primary');
 });
 
+import {
+  collectUniqueEntityTags,
+  matchesSelectedKvTags,
+  sliceVisibleKvTags,
+  computeScopeTransitionDirection,
+} from './iiotLogic';
+
+test('collectUniqueEntityTags gathers deduplicated key=value pairs from products and templates', () => {
+  const tags = collectUniqueEntityTags([
+    { tags: { category: 'PLC', vendor: '台达' } },
+    { tags: { category: 'PLC', vendor: '科星' } },
+  ]);
+  assert.equal(tags.length, 3);
+  assert.ok(tags.includes('category=PLC'));
+  assert.ok(tags.includes('vendor=台达'));
+  assert.ok(tags.includes('vendor=科星'));
+});
+
+test('matchesSelectedKvTags applies OR within same key and AND across different keys', () => {
+  const deltaPlc = { category: 'PLC', vendor: '台达', protocol: 'Modbus-TCP' };
+  const kexingSensor = { category: '水质传感器', vendor: '科星', protocol: 'Modbus-RTU' };
+
+  assert.equal(matchesSelectedKvTags(deltaPlc, []), true);
+  assert.equal(matchesSelectedKvTags(deltaPlc, ['vendor=台达']), true);
+  assert.equal(matchesSelectedKvTags(deltaPlc, ['vendor=台达', 'protocol=Modbus-TCP']), true);
+  assert.equal(matchesSelectedKvTags(deltaPlc, ['vendor=台达', 'protocol=Modbus-RTU']), false);
+  // Same-key multi-select OR:
+  assert.equal(matchesSelectedKvTags(deltaPlc, ['vendor=台达', 'vendor=科星']), true);
+  assert.equal(matchesSelectedKvTags(kexingSensor, ['vendor=台达', 'vendor=科星']), true);
+  // Cross-key AND + same-key OR combined:
+  assert.equal(
+    matchesSelectedKvTags(kexingSensor, ['vendor=台达', 'vendor=科星', 'protocol=Modbus-TCP']),
+    false
+  );
+});
+
+test('sliceVisibleKvTags caps visible tags at 3 and folds remainder into overflowCount', () => {
+  const three = sliceVisibleKvTags({ a: '1', b: '2', c: '3' }, 3);
+  assert.equal(three.visible.length, 3);
+  assert.equal(three.overflowCount, 0);
+
+  const five = sliceVisibleKvTags({ a: '1', b: '2', c: '3', d: '4', e: '5' }, 3);
+  assert.equal(five.visible.length, 3);
+  assert.equal(five.overflowCount, 2);
+  assert.deepEqual(five.hidden, [
+    ['d', '4'],
+    ['e', '5'],
+  ]);
+});
+
+test('computeScopeTransitionDirection returns +1 drill-in, -1 drill-out, and 0 lateral/same', () => {
+  assert.equal(computeScopeTransitionDirection('platform', 'space:sp-ec-main'), 1);
+  assert.equal(computeScopeTransitionDirection('space:sp-ec-main', 'platform'), -1);
+  assert.equal(computeScopeTransitionDirection('space:sp-ec-main', 'space:sp-dg-p2'), 0);
+  assert.equal(computeScopeTransitionDirection('platform', 'platform'), 0);
+});
+

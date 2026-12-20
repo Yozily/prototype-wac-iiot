@@ -302,6 +302,7 @@ export const INITIAL_PUBLIC_TEMPLATES: PublicProductTemplate[] = [
     maintainer: '工业驱动核心组',
     updatedAt: '2026-12-11',
     description: '适用于自动化立体库巷道堆垛机，内置电流、激光测距、货叉高度点位与 L2 限速反控定义。',
+    tags: { category: 'PLC', vendor: '西门子', protocol: 'Modbus-TCP', scene: '立库' },
     registers: STACKER_REGISTERS,
   },
   {
@@ -318,6 +319,7 @@ export const INITIAL_PUBLIC_TEMPLATES: PublicProductTemplate[] = [
     maintainer: '冷链测控小组',
     updatedAt: '2026-12-08',
     description: '支持 8 路 PT100 探头温度、除霜阀门状态与库温阈值期望态同步。',
+    tags: { category: '温控器', vendor: '台达', protocol: 'Modbus-RTU', compliance: 'GSP' },
     registers: STACKER_REGISTERS.slice(0, 5),
   },
   {
@@ -334,6 +336,7 @@ export const INITIAL_PUBLIC_TEMPLATES: PublicProductTemplate[] = [
     maintainer: '公辅能源架构组',
     updatedAt: '2026-11-29',
     description: '高精度三相电压/电流、有功无功电量、谐波畸变率 THD 采集标准点表。',
+    tags: { category: '电力仪表', vendor: '施耐德', protocol: 'Modbus-TCP' },
     registers: STACKER_REGISTERS.slice(0, 4),
   },
   {
@@ -350,6 +353,7 @@ export const INITIAL_PUBLIC_TEMPLATES: PublicProductTemplate[] = [
     maintainer: '东莞产线数字化组',
     updatedAt: '2026-12-14',
     description: '通过 OPC UA 订阅抛料率、贴装节拍、吸嘴真空度及换料预警事件。',
+    tags: { category: 'PLC', vendor: '台达', protocol: 'OPC UA', line: 'SMT' },
     registers: STACKER_REGISTERS.slice(0, 5),
   },
   {
@@ -366,6 +370,7 @@ export const INITIAL_PUBLIC_TEMPLATES: PublicProductTemplate[] = [
     maintainer: '边缘接入团队',
     updatedAt: '2026-12-02',
     description: '配套 Jint Stage-1 私有帧头剥离脚本，聚合 RS485 总线下挂多台传感器子设备。',
+    tags: { category: 'DTU网关', vendor: '塔石', protocol: 'Modbus-RTU', frame: 'AA55' },
     registers: STACKER_REGISTERS.slice(0, 4),
   },
   {
@@ -382,6 +387,7 @@ export const INITIAL_PUBLIC_TEMPLATES: PublicProductTemplate[] = [
     maintainer: '工业驱动核心组',
     updatedAt: '2026-11-18',
     description: '覆盖输送线变频器输出频率、母线电压、过载预警及 L2 远程启停指令。',
+    tags: { category: '变频器', vendor: 'ABB', protocol: 'Modbus-TCP' },
     registers: STACKER_REGISTERS.slice(0, 5),
   },
   {
@@ -398,6 +404,7 @@ export const INITIAL_PUBLIC_TEMPLATES: PublicProductTemplate[] = [
     maintainer: '公辅能源架构组',
     updatedAt: '2026-11-22',
     description: '采集排气压力、润滑油温、加载率与比功率指标，支持能耗基线分析。',
+    tags: { category: 'PLC', vendor: '台达', protocol: 'Modbus-TCP' },
     registers: STACKER_REGISTERS.slice(0, 4),
   },
   {
@@ -414,12 +421,13 @@ export const INITIAL_PUBLIC_TEMPLATES: PublicProductTemplate[] = [
     maintainer: '物流机器人组',
     updatedAt: '2026-12-16',
     description: '基于 EMQX 共享集群接入，上报电池 SOC、二维码定位坐标与安全激光雷达状态。',
+    tags: { category: 'DTU网关', vendor: '塔石', protocol: 'MQTT-JSON' },
     registers: STACKER_REGISTERS.slice(0, 4),
   },
   {
     id: 'tpl-flowmeter-water',
     code: 'TPL-UTIL-FLOW-V1',
-    name: '冷冻水电磁流量计（HART/Modbus）',
+    name: '冷冻水电磁流量计与水质监测仪',
     category: '电力计量',
     protocol: 'Modbus-RTU',
     orb: 'lagoon',
@@ -429,7 +437,8 @@ export const INITIAL_PUBLIC_TEMPLATES: PublicProductTemplate[] = [
     usageSpaces: 2,
     maintainer: '公辅能源架构组',
     updatedAt: '2026-10-30',
-    description: '瞬时流量、累计冷量及供回水温差采集模板。',
+    description: '瞬时流量、累计冷量、电导率及供回水温差采集模板。',
+    tags: { category: '水质传感器', vendor: '科星', protocol: 'Modbus-RTU' },
     registers: STACKER_REGISTERS.slice(0, 3),
   },
   {
@@ -446,6 +455,7 @@ export const INITIAL_PUBLIC_TEMPLATES: PublicProductTemplate[] = [
     maintainer: '东莞产线数字化组',
     updatedAt: '2026-12-05',
     description: '0.5μm/5.0μm 粒子计数、压差与温湿度合规监测点表。',
+    tags: { category: '水质传感器', vendor: '科星', protocol: 'Modbus-TCP', grade: 'ISO-6' },
     registers: STACKER_REGISTERS.slice(0, 4),
   },
   {
@@ -462,6 +472,7 @@ export const INITIAL_PUBLIC_TEMPLATES: PublicProductTemplate[] = [
     maintainer: '东莞产线数字化组',
     updatedAt: '2026-12-01',
     description: '上报良品率、误报率、相机帧率与单板 CT 耗时。',
+    tags: { category: '视觉质检', vendor: '台达', protocol: 'MQTT-JSON' },
     registers: STACKER_REGISTERS.slice(0, 3),
   },
   {
@@ -478,6 +489,7 @@ export const INITIAL_PUBLIC_TEMPLATES: PublicProductTemplate[] = [
     maintainer: '边缘接入团队',
     updatedAt: '2026-11-12',
     description: '托盘出入库 EPC 批量读取、光电触发计数与声光指示灯控制。',
+    tags: { category: 'DTU网关', vendor: '塔石', protocol: 'MQTT-JSON' },
     registers: STACKER_REGISTERS.slice(0, 3),
   },
 ];
@@ -1279,6 +1291,7 @@ export const INITIAL_SPACE_PRODUCTS: SpaceProduct[] = [
     driverName: '标准 Modbus-TCP 直采驱动',
     updatedAt: '2026-12-14',
     status: 'online',
+    tags: { category: 'PLC', vendor: '西门子', protocol: 'Modbus-TCP', scene: '立库' },
   },
   {
     id: 'prod-ec-cold',
@@ -1295,6 +1308,7 @@ export const INITIAL_SPACE_PRODUCTS: SpaceProduct[] = [
     driverName: '冷链 PT100 补码换算脚本',
     updatedAt: '2026-12-10',
     status: 'warning',
+    tags: { category: '水质传感器', vendor: '科星', protocol: 'Modbus-TCP', compliance: 'GSP' },
   },
   {
     id: 'prod-ec-serial-box',
@@ -1311,6 +1325,7 @@ export const INITIAL_SPACE_PRODUCTS: SpaceProduct[] = [
     driverName: 'A巷道采集箱 AA55 帧头剥离',
     updatedAt: '2026-12-12',
     status: 'online',
+    tags: { category: 'DTU网关', vendor: '塔石', protocol: 'Modbus-RTU' },
   },
   {
     id: 'prod-ec-vfd',
@@ -1327,6 +1342,7 @@ export const INITIAL_SPACE_PRODUCTS: SpaceProduct[] = [
     driverName: '标准 Modbus-TCP 直采驱动',
     updatedAt: '2026-12-09',
     status: 'online',
+    tags: { category: 'PLC', vendor: '台达', protocol: 'Modbus-TCP' },
   },
   {
     id: 'prod-dg-smt',
@@ -1343,6 +1359,7 @@ export const INITIAL_SPACE_PRODUCTS: SpaceProduct[] = [
     driverName: 'OPC UA 订阅节点映射器',
     updatedAt: '2026-12-15',
     status: 'online',
+    tags: { category: 'PLC', vendor: '台达', protocol: 'OPC UA', line: 'SMT' },
   },
   {
     id: 'prod-util-pm8000',
@@ -1359,6 +1376,7 @@ export const INITIAL_SPACE_PRODUCTS: SpaceProduct[] = [
     driverName: 'IEC/Modbus 电能浮点解析',
     updatedAt: '2026-12-06',
     status: 'online',
+    tags: { category: '电力仪表', vendor: '施耐德', protocol: 'Modbus-TCP' },
   },
   {
     id: 'prod-ext-sim',
@@ -1375,6 +1393,7 @@ export const INITIAL_SPACE_PRODUCTS: SpaceProduct[] = [
     driverName: '标准 Modbus-TCP 直采驱动',
     updatedAt: '2026-12-18',
     status: 'warning',
+    tags: { category: 'PLC', vendor: '台达', protocol: 'Modbus-TCP', stage: 'UAT' },
   },
 ];
 

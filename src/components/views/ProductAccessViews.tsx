@@ -7,6 +7,7 @@ import {
   FileCode2,
   Play,
   PlugZap,
+  Search,
   Share2,
   ShieldCheck,
   TableProperties,
@@ -18,10 +19,21 @@ import type {
   PointRegisterDef,
   SpaceProduct,
 } from '../../types/iiot';
-import { decodeM3Pipeline, detectChannelConflict, getOrbPreset } from '../../utils/iiotLogic';
+import {
+  collectUniqueEntityTags,
+  decodeM3Pipeline,
+  detectChannelConflict,
+  getOrbPreset,
+  matchesSelectedKvTags,
+} from '../../utils/iiotLogic';
 import { Input } from '../ui/input';
 import { Select } from '../ui/select';
 import { StatusBeacon } from '../primitives/GraphicIndicators';
+import {
+  KvTagFilterBar,
+  KvTagInspectorSection,
+  KvTagPills,
+} from '../primitives/KvTagsPrimitives';
 import {
   EntityOrb,
   InspectorHeader,
@@ -44,6 +56,33 @@ export function ProductsView({
   selectedId: string;
   onSelect: (id: string) => void;
 }) {
+  const [query, setQuery] = useState('');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+
+  const allTags = useMemo(() => collectUniqueEntityTags(products), [products]);
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]
+    );
+  };
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return products.filter((p) => {
+      if (!matchesSelectedKvTags(p.tags, selectedTags)) return false;
+      if (!q) return true;
+      const tagStr = Object.entries(p.tags)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(' ');
+      return `${p.name} ${p.code} ${p.protocol} ${p.nodeType} ${p.driverName} ${tagStr}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [products, query, selectedTags]);
+
+  const hasFilters = Boolean(query || selectedTags.length > 0);
+
   return (
     <div className="space-y-5">
       <div className="flex items-baseline gap-3">
@@ -53,67 +92,110 @@ export function ProductsView({
         </span>
       </div>
 
+      {/* Toolbar: Search + KV Tags multi-select filter capsules */}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative flex-1 min-w-[180px] max-w-[280px]">
+            <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="搜索产品名称、编码、规约或标签…"
+              className="pl-8 text-[12px]"
+            />
+          </div>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setSelectedTags([]);
+              }}
+              className="h-8 px-2 text-[12px] text-muted-foreground hover:text-foreground cursor-pointer whitespace-nowrap"
+            >
+              重置
+            </button>
+          )}
+        </div>
+
+        <KvTagFilterBar
+          allTags={allTags}
+          selectedTags={selectedTags}
+          onToggleTag={toggleTag}
+          onClear={() => setSelectedTags([])}
+        />
+      </div>
+
       <SectionGroupHeader
         icon={<Boxes className="w-3.5 h-3.5 text-[#9333EA]" />}
         title="空间产品物模型"
-        count={products.length}
+        count={filtered.length}
       />
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
-        {products.map((p) => {
-          const selected = p.id === selectedId;
-          return (
-            <div
-              key={p.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => onSelect(p.id)}
-              onKeyDown={(e) => e.key === 'Enter' && onSelect(p.id)}
-              className={`rounded-[12px] border px-4 py-3.5 min-w-0 overflow-hidden transition-colors cursor-pointer ${
-                selected
-                  ? 'bg-[#FAFAFA] border-[#D4D4DC]'
-                  : 'bg-white border-[#EAEAEF] hover:border-[#D4D4DC]'
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2.5 min-w-0">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <EntityOrb preset={p.orb} size="md" className="shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13.5px] font-semibold text-[#111113] truncate">
-                      {p.name}
+      {filtered.length === 0 ? (
+        <div className="rounded-[12px] border border-border py-14 text-center text-[13px] text-muted-foreground">
+          当前筛选条件下未找到匹配产品
+        </div>
+      ) : (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
+          {filtered.map((p) => {
+            const selected = p.id === selectedId;
+            return (
+              <div
+                key={p.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => onSelect(p.id)}
+                onKeyDown={(e) => e.key === 'Enter' && onSelect(p.id)}
+                className={`rounded-[12px] border px-4 py-3.5 min-w-0 overflow-hidden transition-colors cursor-pointer ${
+                  selected
+                    ? 'bg-surface-selected border-border-hover'
+                    : 'bg-card border-border hover:border-border-hover'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <EntityOrb preset={p.orb} size="md" className="shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13.5px] font-semibold text-foreground truncate">
+                        {p.name}
+                      </div>
+                      <div className="text-[11.5px] text-muted-foreground font-num truncate">{p.code}</div>
                     </div>
-                    <div className="text-[11.5px] text-[#71717A] font-num truncate">{p.code}</div>
+                  </div>
+                  <StatusBeacon
+                    status={p.status}
+                    label={p.status === 'online' ? '已发布' : '需巡检'}
+                    compact
+                    className="mt-1 shrink-0"
+                  />
+                </div>
+
+                <div className="mt-3 text-[12px] text-foreground/80 space-y-1">
+                  <div>
+                    <span className="text-muted-foreground">节点类型：</span>
+                    {p.nodeType} · <span className="font-num">{p.protocol}</span>
+                  </div>
+                  <div className="truncate">
+                    <span className="text-muted-foreground">绑定驱动：</span>
+                    {p.driverName}
                   </div>
                 </div>
-                <StatusBeacon
-                  status={p.status}
-                  label={p.status === 'online' ? '已发布' : '需巡检'}
-                  compact
-                  className="mt-1 shrink-0"
-                />
-              </div>
 
-              <div className="mt-3 text-[12px] text-[#52525B] space-y-1">
-                <div>
-                  <span className="text-[#71717A]">节点类型：</span>
-                  {p.nodeType} · <span className="font-num">{p.protocol}</span>
-                </div>
-                <div className="truncate">
-                  <span className="text-[#71717A]">绑定驱动：</span>
-                  {p.driverName}
+                <KvTagPills tags={p.tags} maxVisible={3} className="mt-3" />
+
+                <div className="mt-3 pt-2.5 border-t border-border flex items-center justify-between gap-2 text-[11.5px] font-num text-muted-foreground">
+                  <span className="whitespace-nowrap">
+                    {p.propertyCount} 属性 · {p.eventCount} 事件 · {p.commandCount} 指令
+                  </span>
+                  <span className="text-foreground font-medium whitespace-nowrap">{p.deviceCount} 台</span>
                 </div>
               </div>
-
-              <div className="mt-3 pt-2.5 border-t border-[#EAEAEF] flex items-center justify-between text-[11.5px] font-num text-[#71717A]">
-                <span>
-                  {p.propertyCount} 属性 · {p.eventCount} 事件 · {p.commandCount} 指令
-                </span>
-                <span className="text-[#111113] font-medium">{p.deviceCount} 台</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -122,10 +204,12 @@ export function ProductInspector({
   product,
   onJumpPointTemplate,
   onJumpDevices,
+  onUpdateTags,
 }: {
   product: SpaceProduct;
   onJumpPointTemplate: () => void;
   onJumpDevices: () => void;
+  onUpdateTags: (nextTags: Record<string, string>) => void;
 }) {
   return (
     <div className="space-y-5">
@@ -154,6 +238,7 @@ export function ProductInspector({
           { label: '最近更新', value: product.updatedAt, mono: true },
         ]}
       />
+      <KvTagInspectorSection tags={product.tags} onUpdateTags={onUpdateTags} />
     </div>
   );
 }

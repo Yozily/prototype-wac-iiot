@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Input } from './components/ui/input';
 import type {
   AccessChannel,
@@ -123,7 +124,7 @@ export default function App() {
   const [activeSpaceId, setActiveSpaceId] = useState<string>('SP-EC-MAIN');
   const [workbenchDeviceId, setWorkbenchDeviceId] = useState<string | null>(null);
   const [workbenchTab, setWorkbenchTab] = useState<WorkbenchTab>('telemetry');
-  const [inspectorOpen, setInspectorOpen] = useState<boolean>(true);
+  const [inspectorOpen, setInspectorOpen] = useState<boolean>(false);
   const [commandOpen, setCommandOpen] = useState<boolean>(false);
 
   // === View Mode States ===
@@ -259,6 +260,7 @@ export default function App() {
   const handleSwitchSpace = (spaceId: string) => {
     setActiveSpaceId(spaceId);
     setWorkbenchDeviceId(null);
+    setInspectorOpen(false);
     const firstDev = devices.find((d) => d.spaceId === spaceId);
     if (firstDev) setSelectedDeviceId(firstDev.id);
     const firstCh = channels.find((c) => c.spaceId === spaceId);
@@ -273,6 +275,7 @@ export default function App() {
     handleSwitchSpace(spaceId);
     setScope('space');
     setLevel2Route('devices');
+    setInspectorOpen(false);
   };
 
   const appendAudit = (entry: Omit<AuditLogEntry, 'id' | 'timestamp' | 'traceId'>) => {
@@ -572,6 +575,14 @@ export default function App() {
             onSyncToSpace={() => {
               showToast(`已将模板「${selectedTemplate.name}」同步至 ${activeSpace.name}`);
             }}
+            onUpdateTags={(nextTags) => {
+              setTemplates((prev) =>
+                prev.map((tpl) =>
+                  tpl.id === selectedTemplate.id ? { ...tpl, tags: nextTags } : tpl
+                )
+              );
+              showToast('模板 KV 标签已更新');
+            }}
           />
         );
       }
@@ -596,10 +607,12 @@ export default function App() {
         <DeviceInspector
           device={selectedDevice}
           onOpenWorkbench={() => {
+            setInspectorOpen(false);
             setWorkbenchDeviceId(selectedDevice.id);
             setWorkbenchTab('telemetry');
           }}
           onOpenDiagnostics={() => {
+            setInspectorOpen(false);
             setWorkbenchDeviceId(selectedDevice.id);
             setWorkbenchTab('diagnostics');
           }}
@@ -610,8 +623,20 @@ export default function App() {
       return (
         <ProductInspector
           product={selectedProduct}
-          onJumpPointTemplate={() => setLevel2Route('point-templates')}
-          onJumpDevices={() => setLevel2Route('devices')}
+          onJumpPointTemplate={() => {
+            setInspectorOpen(false);
+            setLevel2Route('point-templates');
+          }}
+          onJumpDevices={() => {
+            setInspectorOpen(false);
+            setLevel2Route('devices');
+          }}
+          onUpdateTags={(nextTags) => {
+            setProducts((prev) =>
+              prev.map((p) => (p.id === selectedProduct.id ? { ...p, tags: nextTags } : p))
+            );
+            showToast('产品 KV 标签已更新');
+          }}
         />
       );
     }
@@ -645,7 +670,10 @@ export default function App() {
             );
             showToast(`已向通道「${selectedChannel.name}」发起重连探测并恢复畅通`);
           }}
-          onJumpAlarms={() => setLevel2Route('alarms-active')}
+          onJumpAlarms={() => {
+            setInspectorOpen(false);
+            setLevel2Route('alarms-active');
+          }}
         />
       );
     }
@@ -654,6 +682,7 @@ export default function App() {
         <AlarmInspector
           alarm={selectedAlarm}
           onJumpDevice={() => {
+            setInspectorOpen(false);
             setLevel2Route('devices');
             setWorkbenchDeviceId(selectedAlarm.deviceId);
             setWorkbenchTab('alarms');
@@ -676,7 +705,10 @@ export default function App() {
         <NorthboundAppInspector
           app={selectedNbApp}
           onRotateSecret={() => showToast(`已为应用 ${selectedNbApp.appId} 生成双轨轮换新密钥`)}
-          onJumpReplay={() => setLevel2Route('northbound-replay')}
+          onJumpReplay={() => {
+            setInspectorOpen(false);
+            setLevel2Route('northbound-replay');
+          }}
         />
       );
     }
@@ -720,7 +752,10 @@ export default function App() {
             navigator.clipboard?.writeText(selectedAudit.traceId);
             showToast(`已复制反控存证 TraceID：${selectedAudit.traceId}`);
           }}
-          onJumpSpace={() => setLevel2Route('devices')}
+          onJumpSpace={() => {
+            setInspectorOpen(false);
+            setLevel2Route('devices');
+          }}
         />
       );
     }
@@ -757,8 +792,11 @@ export default function App() {
         return (
           <SpacesView
             spaces={spaces}
-            selectedId={selectedSpace.id}
-            onSelect={setSelectedSpaceId}
+            selectedId={inspectorOpen ? selectedSpace.id : ''}
+            onSelect={(id) => {
+              setSelectedSpaceId(id);
+              setInspectorOpen(true);
+            }}
             onEnterSpace={handleEnterSpace}
             viewMode={spaceViewMode}
             onViewModeChange={setSpaceViewMode}
@@ -770,8 +808,11 @@ export default function App() {
           <SharedEndpointsView
             endpoints={endpoints}
             spaces={spaces}
-            selectedId={selectedEndpoint.id}
-            onSelect={setSelectedEndpointId}
+            selectedId={inspectorOpen ? selectedEndpoint.id : ''}
+            onSelect={(id) => {
+              setSelectedEndpointId(id);
+              setInspectorOpen(true);
+            }}
           />
         );
       }
@@ -779,8 +820,11 @@ export default function App() {
         return (
           <PublicTemplatesView
             templates={templates}
-            selectedId={selectedTemplate.id}
-            onSelect={setSelectedTemplateId}
+            selectedId={inspectorOpen ? selectedTemplate.id : ''}
+            onSelect={(id) => {
+              setSelectedTemplateId(id);
+              setInspectorOpen(true);
+            }}
             viewMode={templateViewMode}
             onViewModeChange={setTemplateViewMode}
             onOpenImport={() => setTemplateModalMode('import')}
@@ -790,23 +834,34 @@ export default function App() {
       return (
         <PlatformAuditView
           logs={auditLogs}
-          selectedId={selectedAudit.id}
-          onSelect={setSelectedAuditId}
+          selectedId={inspectorOpen ? selectedAudit.id : ''}
+          onSelect={(id) => {
+            setSelectedAuditId(id);
+            setInspectorOpen(true);
+          }}
         />
       );
     }
 
     // === Level 2 & Level 3 Views ===
     if (level2Route === 'devices') {
-      if (workbenchDevice) {
-        return (
-          <DeviceWorkbenchView
-            device={workbenchDevice}
-            activeTab={workbenchTab}
-            onTabChange={setWorkbenchTab}
-            onBackToList={() => setWorkbenchDeviceId(null)}
-            deviceAlarms={alarms.filter((a) => a.deviceId === workbenchDevice.id)}
-            onToggleControlMode={(mode) => {
+      return (
+        <AnimatePresence mode="wait" initial={false}>
+          {workbenchDevice ? (
+            <motion.div
+              key={`workbench-${workbenchDevice.id}`}
+              initial={{ opacity: 0, x: 22, scale: 0.988 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 16, scale: 0.99 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <DeviceWorkbenchView
+                device={workbenchDevice}
+                activeTab={workbenchTab}
+                onTabChange={setWorkbenchTab}
+                onBackToList={() => setWorkbenchDeviceId(null)}
+                deviceAlarms={alarms.filter((a) => a.deviceId === workbenchDevice.id)}
+                onToggleControlMode={(mode) => {
               setDevices((prev) =>
                 prev.map((d) =>
                   d.id === workbenchDevice.id
@@ -946,22 +1001,35 @@ export default function App() {
               );
               showToast('已确认该设备告警');
             }}
-          />
-        );
-      }
-      return (
-        <DeviceManagementView
-          devices={spaceDevices}
-          selectedId={selectedDevice?.id ?? ''}
-          onSelect={setSelectedDeviceId}
-          onOpenWorkbench={(id) => {
-            setSelectedDeviceId(id);
-            setWorkbenchDeviceId(id);
-            setWorkbenchTab('telemetry');
-          }}
-          viewMode={deviceViewMode}
-          onViewModeChange={setDeviceViewMode}
-        />
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="device-list-view"
+              initial={{ opacity: 0, x: -16, scale: 0.992 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: -16, scale: 0.99 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <DeviceManagementView
+                devices={spaceDevices}
+                selectedId={inspectorOpen ? (selectedDevice?.id ?? '') : ''}
+                onSelect={(id) => {
+                  setSelectedDeviceId(id);
+                  setInspectorOpen(true);
+                }}
+                onOpenWorkbench={(id) => {
+                  setInspectorOpen(false);
+                  setSelectedDeviceId(id);
+                  setWorkbenchDeviceId(id);
+                  setWorkbenchTab('telemetry');
+                }}
+                viewMode={deviceViewMode}
+                onViewModeChange={setDeviceViewMode}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       );
     }
 
@@ -969,8 +1037,11 @@ export default function App() {
       return (
         <ProductsView
           products={spaceProducts}
-          selectedId={selectedProduct?.id ?? ''}
-          onSelect={setSelectedProductId}
+          selectedId={inspectorOpen ? (selectedProduct?.id ?? '') : ''}
+          onSelect={(id) => {
+            setSelectedProductId(id);
+            setInspectorOpen(true);
+          }}
         />
       );
     }
@@ -978,8 +1049,11 @@ export default function App() {
       return (
         <DriversView
           drivers={drivers}
-          selectedId={selectedDriver?.id ?? ''}
-          onSelect={setSelectedDriverId}
+          selectedId={inspectorOpen ? (selectedDriver?.id ?? '') : ''}
+          onSelect={(id) => {
+            setSelectedDriverId(id);
+            setInspectorOpen(true);
+          }}
         />
       );
     }
@@ -996,8 +1070,11 @@ export default function App() {
       return (
         <ChannelsView
           channels={spaceChannels}
-          selectedId={selectedChannel?.id ?? ''}
-          onSelect={setSelectedChannelId}
+          selectedId={inspectorOpen ? (selectedChannel?.id ?? '') : ''}
+          onSelect={(id) => {
+            setSelectedChannelId(id);
+            setInspectorOpen(true);
+          }}
         />
       );
     }
@@ -1005,8 +1082,11 @@ export default function App() {
       return (
         <ActiveAlarmsView
           alarms={spaceAlarms}
-          selectedId={selectedAlarm?.id ?? ''}
-          onSelect={setSelectedAlarmId}
+          selectedId={inspectorOpen ? (selectedAlarm?.id ?? '') : ''}
+          onSelect={(id) => {
+            setSelectedAlarmId(id);
+            setInspectorOpen(true);
+          }}
           onAck={(id) => {
             setAlarms((prev) => prev.map((a) => (a.id === id ? { ...a, status: '已确认' } : a)));
             showToast('告警状态已更新为「已确认」');
@@ -1028,8 +1108,11 @@ export default function App() {
       return (
         <HistoryAlarmsView
           alarms={spaceAlarms}
-          selectedId={selectedAlarm?.id ?? ''}
-          onSelect={setSelectedAlarmId}
+          selectedId={inspectorOpen ? (selectedAlarm?.id ?? '') : ''}
+          onSelect={(id) => {
+            setSelectedAlarmId(id);
+            setInspectorOpen(true);
+          }}
         />
       );
     }
@@ -1050,8 +1133,11 @@ export default function App() {
       return (
         <NorthboundAppsView
           apps={northboundApps}
-          selectedId={selectedNbApp.id}
-          onSelect={setSelectedNbAppId}
+          selectedId={inspectorOpen ? selectedNbApp.id : ''}
+          onSelect={(id) => {
+            setSelectedNbAppId(id);
+            setInspectorOpen(true);
+          }}
         />
       );
     }
@@ -1059,8 +1145,11 @@ export default function App() {
       return (
         <SubscriptionsDlqView
           subscriptions={subscriptions}
-          selectedId={selectedSub.id}
-          onSelect={setSelectedSubId}
+          selectedId={inspectorOpen ? selectedSub.id : ''}
+          onSelect={(id) => {
+            setSelectedSubId(id);
+            setInspectorOpen(true);
+          }}
           onRetryDlqMessage={(subId, msgId) => {
             setSubscriptions((prev) =>
               prev.map((sub) => {
@@ -1106,8 +1195,11 @@ export default function App() {
       return (
         <DualApprovalsView
           approvals={spaceApprovals}
-          selectedId={selectedApproval?.id ?? ''}
-          onSelect={setSelectedApprovalId}
+          selectedId={inspectorOpen ? (selectedApproval?.id ?? '') : ''}
+          onSelect={(id) => {
+            setSelectedApprovalId(id);
+            setInspectorOpen(true);
+          }}
         />
       );
     }
@@ -1139,8 +1231,11 @@ export default function App() {
       return (
         <PlatformAuditView
           logs={spaceAuditLogs}
-          selectedId={selectedAudit.id}
-          onSelect={setSelectedAuditId}
+          selectedId={inspectorOpen ? selectedAudit.id : ''}
+          onSelect={(id) => {
+            setSelectedAuditId(id);
+            setInspectorOpen(true);
+          }}
           title="反控审计"
           subtitle={`当前空间（${activeSpace.name}）下全部反控下发、L2 双人审批与通道防冲突不可篡改记录。`}
         />
@@ -1260,18 +1355,21 @@ export default function App() {
         breadcrumbs={breadcrumbs}
         primaryAction={primaryAction}
         inspectorOpen={inspectorOpen}
-        onToggleInspector={() => setInspectorOpen((v) => !v)}
+        onCloseInspector={() => setInspectorOpen(false)}
         onSelectLevel1={(route) => {
+          setInspectorOpen(false);
           setScope('platform');
           setLevel1Route(route);
         }}
         onEnterSpace={handleEnterSpace}
         onReturnToPlatform={() => {
+          setInspectorOpen(false);
           setScope('platform');
           setWorkbenchDeviceId(null);
         }}
         onSwitchSpace={handleSwitchSpace}
         onSelectLevel2={(route) => {
+          setInspectorOpen(false);
           setScope('space');
           setLevel2Route(route);
           if (route !== 'devices') setWorkbenchDeviceId(null);
@@ -1294,6 +1392,7 @@ export default function App() {
         templates={templates}
         onJumpToSpace={handleEnterSpace}
         onJumpToDevice={(spaceId, deviceId) => {
+          setInspectorOpen(false);
           setActiveSpaceId(spaceId);
           setScope('space');
           setLevel2Route('devices');
@@ -1306,18 +1405,22 @@ export default function App() {
           setScope('space');
           setLevel2Route('channels');
           setSelectedChannelId(channelId);
+          setInspectorOpen(true);
         }}
         onJumpToEndpoint={(endpointId) => {
           setScope('platform');
           setLevel1Route('shared-endpoints');
           setSelectedEndpointId(endpointId);
+          setInspectorOpen(true);
         }}
         onJumpToTemplate={(templateId) => {
           setScope('platform');
           setLevel1Route('public-templates');
           setSelectedTemplateId(templateId);
+          setInspectorOpen(true);
         }}
         onJumpToApprovals={() => {
+          setInspectorOpen(false);
           setScope('space');
           setLevel2Route('ops-approvals');
         }}
