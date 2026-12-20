@@ -1,0 +1,6 @@
+{
+  "name": "WAC-IIoT 通用工业物联网平台",
+  "description": "面向研发与运维工程师的通用工业物联网平台底座（NexIoT 架构与 95/5 极简微距彩标风交互原型）",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

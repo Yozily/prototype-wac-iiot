@@ -1,0 +1,113 @@
+﻿04_AI_Studio_Build_交互原型需求包
+属性项
+	内容说明
+	所属项目
+	WAC 工业软件矩阵 / wac-iiot（通用工业物联网平台底座）
+	版本与状态
+	v1.0 AI Studio Build 交付包（2026-12-20）
+	配套视觉基线
+	03_UI设计规范与shadcn组件库基线
+	配套架构基线
+	01_全景与架构边界 · 02_核心业务与状态机
+	头号对标参考
+	NexIoT（P0 最高优先级）
+	使用方式
+	将本文档第 5 节的完整 Prompt 直接粘贴至 Google AI Studio（Build 模式），附带参考视觉图即可一次生成全套可交互原型
+	1. 全局一致性锁死规范（防止页面漂移）
+所有页面必须强制复用同一套 React 外壳组件 ThreePaneShell，严禁在不同页面各自重写侧栏、顶栏或右栏结构：
+
+
+1. 左侧栏（固定 232px，#FAFAFA，右边框 1px #EAEAEF）：
+   * 顶栏区：Level 1 显示「WAC-IIoT 品牌标识 + 折叠图标」；Level 2 统一显示「← 返回顶级」链接 + 无外框纯文本下拉样式的空间切换器（EntityOrb 20px + 空间名 + ⌄ 箭头）。
+   * 搜索框：固定高 32px 白底发丝线触发器（带 ⌘K 徽标），点击弹出全局 Command Palette。
+   * 菜单项：统一高 34px、圆角 8px、左侧 15px 对应宝石色图标（永不变全灰）、右侧等宽数字计数；选中态固定 #EFEFF2 浅灰胶囊。可折叠父菜单统一采用带小箭头的手风琴交互，严禁拆成纯文本分组头。
+   * 底部账号区：全站锁定同一当前用户「刘博阳 · 华东运维主管（liuboyang@wac.io）」+ 头像光球 + 设置齿轮图标，跨页绝不变化。
+2. 顶部栏（固定 52px，#FFFFFF，底边框 1px #EAEAEF）：
+   * 左侧面包屑（如「华东仓 · 主空间 > 设备管理 > 1号堆垛机主控PLC」）。
+   * 右侧固定顺序：[墨黑主 CTA 按钮 #111113] + [右侧检视器折叠开关图标 Button]，任何页面都不得丢失检视器开关。
+3. 右侧检视器（固定 304px，可折叠，#FFFFFF，左边框 1px #EAEAEF）：
+   * 顶部实体头统一为左对齐垂直排布：EntityOrb(48px) → 实体主标题（16px semibold）→ StatusPill（6px 宝石色圆点 + 中性灰文字）。
+   * 操作按钮栏统一为单行横向排布：[墨黑主按钮 flex-1] + [白底发丝线次按钮 flex-1] + [可选收藏/更多图标按钮]，严禁改为竖排通栏或四按钮混排。
+   * 中部指标框统一使用 MetricBarCard（白底、1px #EAEAEF、圆角 12px、钴蓝 #2563EB 进度条）。
+   * 底部属性清单统一使用 KeyValueMetaList（左列 88px #71717A 灰标签 + 右列对齐值）。
+4. 卡片选中态：
+   * 选中卡片采用柔和灰底 #FAFAFA + 加深边框 #D4D4DC + 左侧 2px 钴蓝/墨黑微指示，严禁使用粗黑边框（#111113）或重阴影。
+2. 两级导航与三级工作台完整信息架构
+2.1 Level 1：顶级平台视角（4 菜单 + 我的空间）
+* 项目空间（4）：默认首页；支持按内部生产空间 / 外部租用空间分组、Grid/List 切换、新建空间（含 IPv4 CIDR 校验弹窗）、右栏查看配额与 24h 心跳覆盖并一键「进入空间 →」。
+* 共享接入端点（3）：平台级被动监听共享通道（EMQX 共享 MQTT 集群 / HTTP-Webhook 统一接入网关 / 共享 TCP 透传监听池）；右栏展示挂载空间列表、SpaceId / Topic ACL 逻辑隔离规则与 24h 吞吐条。
+* 公共产品模板库（12）：跨空间复用的标准产品物模型与工业点位模板包；支持一键「导出产品包 (.json)」与「导入模板包」交互弹窗。
+* 全平台审计：跨空间操作与反控不可篡改审计发丝线表格。
+* 我的空间（侧栏下方两行快捷入口）：4 个真实空间，点击任意项无缝切入 Level 2。
+2.2 Level 2：空间内视角（6 大模块）
+1. 设备管理（一级直达）：通用 1–3 级分组筛选（无硬编码厂区/车间/产线/工位枚举）+ KV Tags 筛选 + 独立设备/网关汇聚器/子设备/跨空间共享只读设备展示；双击或点击右栏「打开设备工作台 →」进入 Level 3。
+2. 产品与接入：
+   * 产品管理：物模型属性/事件/指令定义。
+   * 驱动与解析：Jint JS Stage-1 剥离脚本预览 + ≤50ms / ≤4MB / 零网络 IO 沙箱守卫。
+   * 工业点位模板：NexIoT 风格寄存器地址、数据类型、缩放系数、Poll Group 轮询组表格。
+   * 接入通道：空间级主动轮询专有通道（Modbus-TCP/RTU、OPC UA、串口服务器；新建弹窗内置 1:1 物理端点冲突演示，输入 10.20.12.15:502 触发冲突提示并提供「申请跨空间只读共享」按钮）。
+3. 告警中心：活动告警（重点展示 ChannelOffline 根因告警 + 「已自动收敛 8 台上游离线子设备」折叠胶囊）/ 历史告警 / 告警规则。
+4. 北向开放：外部应用与租约（wac-mes-next、wac-energy-bi）/ 订阅与死信（RabbitMQ 与 HMAC-SHA256 Webhook，支持 DLQ 重试）/ 游标补数调试（GET /open/v1/spaces/{spaceId}/events/replay 交互测试）。
+5. 运维与安全：L2 双人审批（待复核队列 + TTL 倒计时 + 参数 Diff + 右栏五道安全防线预检与「二次认证并批准」/「驳回申请」实时状态更新）/ 联动与熔断 / L1~L5 链路观测 / 反控审计。
+6. 空间设置：成员与角色（SpaceAdmin / SpaceViewer）/ 跨空间共享审批 / 存储与保留策略 / 空间信息与所有权移交（Transfer Ownership）。
+2.3 Level 3：页面内部 · 设备详情工作台（6 Tabs）
+保持 Level 2 左侧栏不变，顶部面包屑提供「← 返回设备列表」，画布内包含 6 个可交互页签：
+
+
+1. 实时遥测与时序：4 格 KPI 卡片 + Recharts 钴蓝 #2563EB 实时曲线（15m / 1h / 24h 切换）+ 等宽遥测数据流表。
+2. 设备影子：Desired（期望态）与 Reported（上报态）双栏比对 Diff + 下发期望属性。
+3. 反控调试：内置现场 Local（本地手动）/ Remote（远程可控）模式切换开关；Local 模式下所有写指令硬拦截；L1 直接下发；L2 弹出双人审批提交窗；L3 安全红线永久锁定禁用。
+4. 告警记录：单设备关联活动与历史告警。
+5. 链路诊断：通道 → 网关 → 设备链路健康图 + 交互式 M3 四阶段 Hex 解析沙箱（原始 Hex → Stage 1 Jint 剥离 → Stage 2 Modbus RTU 解码 → 物模型映射值）。
+6. 基础信息与标签：设备角色、绑定通道、通用分组路径与可编辑 KV Tags。
+3. 真实业务 Mock 数据锚点（严禁裸编号与占位词）
+* 4 个项目空间：
+   1. 华东仓 · 主空间（SP-EC-MAIN，48/52 设备在线，6 通道，aurora 光球，网段 10.20.12.0/24）
+   2. 东莞二期 · 产线专网（SP-DG-P2，31/34 设备在线，5 通道，nebula 光球，网段 10.30.8.0/24）
+   3. 公辅能源 · 计量空间（SP-UTIL-01，19/19 设备在线，3 通道，lagoon 光球，网段 10.20.40.0/24）
+   4. 外部集成商 · 调试沙箱（SP-EXT-TEST，4/6 设备在线，2 通道，solar 光球，外包租用 · 待移交）
+* 3 个平台级共享接入端点：
+   1. EMQX 共享 MQTT 集群（mqtts://broker.iiot.local:8883，挂载 3 空间，1,420 msg/s）
+   2. HTTP/Webhook 统一接入网关（https://ingest.iiot.local/v1，挂载 2 空间，210 req/s）
+   3. 共享 TCP 透传监听池（tcp://0.0.0.0:19000，挂载 2 空间，86 连接）
+* 典型设备与通道样本：1号堆垛机主控PLC（dev-stacker-01-plc，网关汇聚器）、东区PLC主干通道（10.20.12.15:502，1:1 独占）、冷链温控轮询通道（10.20.12.24:502，通道离线 · 已抑制 8 台子设备）、A巷道串口采集箱（10.20.14.2:4001）。
+4. shadcn/ui Tokens（Tailwind v4 核心色值速查）
+* 中性舞台：--background #FFFFFF / --sidebar #FAFAFA / --border #EAEAEF / --accent #EFEFF2 / --primary #111113 / --muted-foreground #71717A
+* 宝石微彩（仅 5% 触点）：Cobalt #2563EB / Orchid #9333EA / Teal #0D9488 / Amber #D97706 / Emerald #10B981 / Indigo #4F46E5
+* 尺寸与圆角：Sidebar 232px / Inspector 304px / Topbar 52px / Card radius 12px / Button & Input radius 8px / Pill & Orb 9999px
+5. Google AI Studio Build 一键粘贴 Prompt
+以下整段可直接复制到 Google AI Studio（Build 模式）执行：
+
+
+Build a complete, high-craft, fully interactive desktop React + TypeScript + Tailwind CSS web prototype for **WAC-IIoT** (a general-purpose industrial IoT platform for R&D & Ops engineers, inspired by NexIoT architecture and Linear/Saltmarsh minimalist 95/5 aesthetics). Use `lucide-react` for 15px stroke icons and `recharts` for telemetry charts. All UI text and mock data MUST be in crisp Simplified Chinese (`zh-CN`), with zero Lorem Ipsum and zero bare IDs without Chinese names.
+
+
+## 1. Strict Visual & Component Consistency Contract (95/5 Minimalist Luminous)
+- **95% Neutral Stage**: `#FFFFFF` main canvas, `#FAFAFA` 232px sidebar, `1px solid #EAEAEF` hairline borders, ZERO heavy drop shadows (only floating popovers use `shadow-xs`), solid ink-black `#111113` primary CTA buttons (`h-8 px-3 rounded-[8px]`), `#EFEFF2` soft gray active sidebar pill, `#111113` ink text, `#71717A` muted text.
+- **5% Luminous Jewel-Tone Micro-Accents** (ONLY on 15px icons, 6px status dots, cobalt `#2563EB` data progress bars/charts, and `<EntityOrb />`): Cobalt `#2563EB`, Orchid `#9333EA`, Teal `#0D9488`, Amber `#D97706`, Emerald `#10B981`, Indigo `#4F46E5`.
+- **Single Shared `<ThreePaneShell />` (Zero Drift Across Pages)**:
+  - Left Sidebar (`232px`, `#FAFAFA`): fixed bottom user profile `刘博阳 · 华东运维主管` (`liuboyang@wac.io`) on EVERY page; uniform 34px menu rows with 15px jewel-tone icons (never monochrome); collapsible accordion parents with chevron; `⌘K` search trigger opening a real Command Palette modal.
+  - Top Bar (`52px`, `#FFFFFF`, `1px #EAEAEF` bottom border): breadcrumb on left; `[Primary Black CTA]` + `[Right Inspector Toggle Icon]` ALWAYS present on right.
+  - Right Inspector (`304px`, collapsible, `#FFFFFF`, `1px #EAEAEF` left border): ALWAYS uses the same vertical header (`<EntityOrb size="lg" />` -> title -> `<StatusPill />`), same single horizontal action button row (`[Black Primary flex-1]` + `[White Outline flex-1]` + optional icon button), `<MetricBarCard />` (white `12px` card with `#2563EB` cobalt bar), and `<KeyValueMetaList />` (`88px` gray labels + aligned values).
+  - Cards (`rounded-[12px] border border-[#EAEAEF]`): selected card uses subtle `#FAFAFA` tint + `#D4D4DC` border (NEVER thick black border).
+  - Deterministic `<EntityOrb />` (`xs:16px, sm:20px, md:36px, lg:48px`) with 4 radial-gradient presets (`aurora`, `nebula`, `solar`, `lagoon`) mapped by entity ID.
+  - All numbers, ports, latencies, counts use `tabular-nums` + `JetBrains Mono`.
+
+
+## 2. Two-Level Navigation & Level-3 Workbench
+- **Level 1 (顶级平台视角)**:
+  - Menu: `项目空间` (4, default), `共享接入端点` (3), `公共产品模板库` (12), `全平台审计`.
+  - Below divider: `我的空间` compact 2-line list (`华东仓 · 主空间`, `东莞二期 · 产线专网`, `公辅能源 · 计量空间`, `外部集成商 · 调试沙箱`). Clicking any space (or `进入空间 →` button) switches seamlessly to Level 2.
+- **Level 2 (空间内视角)**:
+  - Top: `← 返回顶级` + borderless Space Switcher dropdown (`华东仓 · 主空间 ⌄`) switching mock context across all 4 spaces.
+  - 6 Modules:
+    1. `设备管理` (direct entry, no sub-items) -> supports generic 1–3 level group filter (no hardcoded Site/Workshop/Line/Station), KV Tags filter, Grid/List toggle, and clicking `打开设备工作台 →` or double-clicking opens **Level 3 Page-Internal `设备详情工作台`** (with `← 返回设备列表` and 6 working Tabs: `实时遥测与时序` with Recharts cobalt curve, `设备影子` Desired/Reported diff, `反控调试` with Local/Remote mode toggle + L0–L3 guardrails, `告警记录`, `链路诊断` with interactive M3 4-stage Hex decode sandbox, `基础信息与标签`).
+    2. `产品与接入`: `产品管理`, `驱动与解析` (Jint JS sandbox ≤50ms/≤4MB), `工业点位模板` (NexIoT-style register table + JSON package import/export modal), `接入通道` (space-exclusive 1:1 polling channels + `+ 新建通道` modal that detects `10.20.12.15:502` 1:1 conflict and offers `申请跨空间只读共享`).
+    3. `告警中心`: `活动告警` (showcases `ChannelOffline` root-cause alarm with expandable `已自动收敛 8 台上游离线子设备` pill), `历史告警`, `告警规则`.
+    4. `北向开放`: `外部应用与租约` (`wac-mes-next`, `wac-energy-bi`), `订阅与死信（MQ / Webhook）` with DLQ retry, `游标补数调试` (`GET /open/v1/spaces/{spaceId}/events/replay`).
+    5. `运维与安全`: `L2 双人审批` (interactive approve/reject updating live state + right inspector 5-layer safety precheck), `联动与熔断`, `L1~L5 链路观测`, `反控审计`.
+    6. `空间设置`: `成员与角色`, `跨空间共享`, `存储与保留策略`, `空间信息与移交`.
+
+
+Every single menu item, tab, filter, Grid/List switch, Space Switcher option, `⌘K` Command Palette search, and Right Inspector toggle MUST be genuinely interactive with realistic Chinese industrial IoT data.
+

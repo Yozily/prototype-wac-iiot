@@ -1,0 +1,442 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* === 1. 95% 中性工程舞台（Light Mode） === */
+  --background: #ffffff;
+  --foreground: #111113;
+
+  --card: #ffffff;
+  --card-foreground: #111113;
+
+  --popover: #ffffff;
+  --popover-foreground: #111113;
+
+  --primary: #111113;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f4f4f6;
+  --secondary-foreground: #27272a;
+
+  --muted: #f4f4f6;
+  --muted-foreground: #71717a;
+
+  --accent: #efeff2;
+  --accent-foreground: #111113;
+
+  --surface-selected: #fafafa;
+  --border-hover: #d4d4dc;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  --border: #eaeaef;
+  --input: #e4e4ea;
+  --ring: #2563eb;
+
+  --sidebar: #fafafa;
+  --sidebar-foreground: #3f3f46;
+  --sidebar-primary: #111113;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #efeff2;
+  --sidebar-accent-foreground: #111113;
+  --sidebar-border: #eaeaef;
+  --sidebar-ring: #2563eb;
+
+  /* === 2. 5% 宝石微距彩标 === */
+  --jewel-cobalt: #2563eb;
+  --jewel-cobalt-soft: #eff6ff;
+
+  --jewel-orchid: #9333ea;
+  --jewel-orchid-soft: #faf5ff;
+
+  --jewel-teal: #0d9488;
+  --jewel-teal-soft: #f0fdfa;
+
+  --jewel-amber: #d97706;
+  --jewel-amber-soft: #fffbeb;
+
+  --jewel-emerald: #10b981;
+  --jewel-emerald-soft: #ecfdf5;
+
+  --jewel-indigo: #4f46e5;
+  --jewel-indigo-soft: #eef2ff;
+
+  /* === 3. 实体光球 Mesh 渐变预设 === */
+  --orb-aurora: radial-gradient(circle at 28% 28%, #6ee7b7 0%, #3b82f6 52%, #f43f5e 100%);
+  --orb-nebula: radial-gradient(circle at 30% 25%, #c084fc 0%, #818cf8 55%, #38bdf8 100%);
+  --orb-solar: radial-gradient(circle at 32% 28%, #fde047 0%, #fb923c 55%, #ec4899 100%);
+  --orb-lagoon: radial-gradient(circle at 28% 30%, #2dd4bf 0%, #38bdf8 55%, #a855f7 100%);
+
+  /* === 4. 圆角与布局尺寸标尺 === */
+  --radius: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-pill: 9999px;
+
+  --layout-sidebar-w: 232px;
+  --layout-inspector-w: 304px;
+  --layout-topbar-h: 52px;
+
+  --chart-grid: #eaeaef;
+  --chart-tick: #71717a;
+}
+
+/* === 夜间模式（95/5 Obsidian Minimalist Luminous） === */
+.dark {
+  --background: #0c0c0f;
+  --foreground: #f4f4f6;
+
+  --card: #121216;
+  --card-foreground: #f4f4f6;
+
+  --popover: #16161b;
+  --popover-foreground: #f4f4f6;
+
+  --primary: #f4f4f6;
+  --primary-foreground: #0c0c0f;
+
+  --secondary: #1b1b21;
+  --secondary-foreground: #e4e4ea;
+
+  --muted: #191920;
+  --muted-foreground: #9494a3;
+
+  --accent: #22222a;
+  --accent-foreground: #f4f4f6;
+
+  --surface-selected: #18181e;
+  --border-hover: #353542;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: #23232c;
+  --input: #2a2a35;
+  --ring: #3b82f6;
+
+  --sidebar: #101014;
+  --sidebar-foreground: #c8c8d2;
+  --sidebar-primary: #f4f4f6;
+  --sidebar-primary-foreground: #0c0c0f;
+  --sidebar-accent: #1e1e26;
+  --sidebar-accent-foreground: #f4f4f6;
+  --sidebar-border: #21212a;
+  --sidebar-ring: #3b82f6;
+
+  --jewel-cobalt: #3b82f6;
+  --jewel-cobalt-soft: rgba(59, 130, 246, 0.14);
+
+  --jewel-orchid: #a855f7;
+  --jewel-orchid-soft: rgba(168, 85, 247, 0.14);
+
+  --jewel-teal: #14b8a6;
+  --jewel-teal-soft: rgba(20, 184, 166, 0.14);
+
+  --jewel-amber: #f59e0b;
+  --jewel-amber-soft: rgba(245, 158, 11, 0.14);
+
+  --jewel-emerald: #34d399;
+  --jewel-emerald-soft: rgba(52, 211, 153, 0.14);
+
+  --jewel-indigo: #818cf8;
+  --jewel-indigo-soft: rgba(129, 140, 248, 0.14);
+
+  --chart-grid: #23232c;
+  --chart-tick: #8f8f9e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-surface-selected: var(--surface-selected);
+  --color-border-hover: var(--border-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --color-jewel-cobalt: var(--jewel-cobalt);
+  --color-jewel-orchid: var(--jewel-orchid);
+  --color-jewel-teal: var(--jewel-teal);
+  --color-jewel-amber: var(--jewel-amber);
+  --color-jewel-emerald: var(--jewel-emerald);
+  --color-jewel-indigo: var(--jewel-indigo);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-card);
+  --radius-full: var(--radius-pill);
+
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+}
+
+/* Smooth theme switch transition across surfaces */
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    fill 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    stroke 180ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* === Dark mode compatibility bridge for nested utility views === */
+.dark .bg-white {
+  background-color: var(--card) !important;
+}
+.dark .bg-\[\#FAFAFA\] {
+  background-color: var(--surface-selected) !important;
+}
+.dark .bg-\[\#F4F4F6\] {
+  background-color: var(--secondary) !important;
+}
+.dark .bg-\[\#EFEFF2\] {
+  background-color: var(--accent) !important;
+}
+.dark .bg-\[\#EFEFF2\]\/60,
+.dark .bg-\[\#EFEFF2\]\/70 {
+  background-color: rgba(34, 34, 42, 0.72) !important;
+}
+.dark .hover\:bg-\[\#FAFAFA\]:hover {
+  background-color: var(--surface-selected) !important;
+}
+.dark .hover\:bg-\[\#EFEFF2\]:hover,
+.dark .hover\:bg-\[\#EFEFF2\]\/60:hover,
+.dark .hover\:bg-\[\#EFEFF2\]\/70:hover,
+.dark .hover\:bg-\[\#EFEFF2\]\/50:hover,
+.dark .hover\:bg-\[\#F4F4F6\]:hover {
+  background-color: var(--accent) !important;
+}
+.dark .bg-\[\#111113\] {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+.dark .bg-\[\#111113\]:hover,
+.dark .hover\:bg-\[\#27272A\]:hover {
+  background-color: #e4e4ea !important;
+}
+.dark .border-\[\#EAEAEF\] {
+  border-color: var(--border) !important;
+}
+.dark .border-\[\#D4D4DC\],
+.dark .hover\:border-\[\#D4D4DC\]:hover {
+  border-color: var(--border-hover) !important;
+}
+.dark .divide-\[\#EAEAEF\] > :not(:last-child) {
+  border-color: var(--border) !important;
+}
+.dark .text-\[\#111113\] {
+  color: var(--foreground) !important;
+}
+.dark .text-\[\#3F3F46\],
+.dark .text-\[\#52525B\] {
+  color: #c4c4d0 !important;
+}
+.dark .text-\[\#71717A\],
+.dark .text-\[\#A1A1AA\] {
+  color: var(--muted-foreground) !important;
+}
+.dark .hover\:text-\[\#111113\]:hover {
+  color: var(--foreground) !important;
+}
+.dark .bg-\[\#FFFBEB\] {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+}
+.dark .border-\[\#FDE68A\] {
+  border-color: rgba(245, 158, 11, 0.28) !important;
+}
+.dark .bg-\[\#FEF2F2\] {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+}
+.dark .border-\[\#FECACA\] {
+  border-color: rgba(239, 68, 68, 0.28) !important;
+}
+.dark .bg-\[\#ECFDF5\] {
+  background-color: rgba(52, 211, 153, 0.12) !important;
+}
+.dark .border-\[\#A7F3D0\] {
+  border-color: rgba(52, 211, 153, 0.28) !important;
+}
+.dark .bg-\[\#EFF6FF\] {
+  background-color: rgba(59, 130, 246, 0.14) !important;
+}
+.dark .border-\[\#BFDBFE\] {
+  border-color: rgba(59, 130, 246, 0.28) !important;
+}
+
+/* === Orbs === */
+.orb-aurora {
+  background: var(--orb-aurora);
+}
+.orb-nebula {
+  background: var(--orb-nebula);
+}
+.orb-solar {
+  background: var(--orb-solar);
+}
+.orb-lagoon {
+  background: var(--orb-lagoon);
+}
+
+/* === Numeric Alignment (Inter tabular-nums, ZERO monospace) === */
+.font-num {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* === Micro-Animations (Linear/Saltmarsh fluid motion) === */
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes statusBeacon {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.animate-view-enter {
+  animation: viewEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-in {
+  animation: modalIn 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-popover-in {
+  animation: popoverIn 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-toast-up {
+  animation: toastUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-status-beacon {
+  animation: statusBeacon 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-flow-dash {
+  animation: flowDash 1.4s linear infinite;
+}
+
+/* Smooth accordion expand/collapse */
+.accordion-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+  opacity: 0;
+}
+.accordion-content[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.accordion-inner {
+  overflow: hidden;
+}
+
+/* Subtle minimalist scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+}

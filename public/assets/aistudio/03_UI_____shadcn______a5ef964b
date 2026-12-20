@@ -1,0 +1,264 @@
+﻿03_UI设计规范与shadcn组件库基线
+规范属性
+	详情说明
+	所属品牌与项目
+	WAC 工业软件矩阵 / wac-iiot（通用工业物联网平台底座）
+	文档版本与状态
+	v1.0 视觉与交互定稿基线（2026-12-20）
+	风格命名
+	Minimalist Luminous（极简微距彩标风 · 95/5 法则）
+	头号架构对标
+	NexIoT（P0 最高优先级参考）
+	适用场景
+	前端 shadcn/ui + Tailwind v4 组件库落盘、Google AI Studio Build 交互原型生成输入源
+	配套基线
+	01_全景与架构边界 · 02_核心业务与状态机
+	1. 视觉风格核心：Minimalist Luminous（95/5 法则）
+核心哲学：用 95% 极度克制的纯白、浅灰与墨黑搭出零干扰的工程舞台，只在 5% 的极小触点（14–16px 语义图标、状态点、数据进度条、发光实体光球）里注入高透亮度的宝石微距彩标。信息层级靠留白、1px 发丝线与微色点自然浮现，彻底摒弃重阴影、深色侧栏与大面积彩色卡片。
+
+
+维度
+	规范值
+	设计约束
+	色彩配比
+	95% 中性舞台 + 5% 宝石微彩
+	禁止大面积彩色卡片底色、禁止彩色主按钮、禁止整行高亮色条
+	三栏骨架
+	左 232px / 中 flex-1 / 右 304px
+	右栏为可折叠详情检视器（Inspector），默认随选中实体滑出，窄屏降级为 Drawer
+	层级边界
+	1px solid #EAEAEF 发丝线
+	全局近乎零阴影（仅悬浮 Popover/Dropdown 用极浅 shadow-xs），靠 #FAFAFA 与 #FFFFFF 微色差区分区块
+	核心交互色
+	墨黑 #111113 主 CTA / 浅灰 #EFEFF2 选中态
+	左侧导航选中行仅用柔和浅灰胶囊，不抢主画布的数据焦点
+	字体与数字
+	Inter + PingFang SC + JetBrains Mono
+	所有遥测值、通道端口、延迟毫秒、计数徽章强制启用 tabular-nums 等宽数字对齐
+	圆角体系
+	卡片 12px / 按钮与输入框 8px / 选中行 8px
+	状态胶囊、进度条、实体光球统一 9999px 全圆角
+	2. 两级导航与最终定稿菜单树（NexIoT 对齐版）
+平台面向研发与运维工程师，保持零行业硬编码；采用「顶级平台视角 → 空间内视角 → 设备详情页内工作台」三级递进结构，彻底消除冗余菜单层级。
+2.1 Level 1：顶级平台视角（全局治理与空间入口）
+左侧导航栏包含两段：
+
+
+1. 平台治理主菜单：
+   * 项目空间（含空间总数徽章，默认主画布）
+   * 共享接入端点（平台级被动监听共享通道：MQTT Broker、HTTP/Webhook 接入、共享 TCP 网关，按 SpaceId / 设备密钥 / Topic ACL 逻辑隔离）
+   * 公共产品模板库（跨空间复用的标准产品物模型与工业点位模板包，支持一键导入导出）
+   * 全平台审计（跨空间操作与反控不可篡改审计日志）
+2. 下方「我的空间」快捷入口区：紧凑两行列表（左侧 EntityOrb 光球 + 空间名 + 副行状态/设备数），点击任意空间即无缝切入 Level 2 空间内视角。
+2.2 Level 2：空间内视角（6 大核心模块）
+左侧导航栏顶部固定「← 返回顶级」按钮 + 空间切换下拉器（如「华东仓 · 主空间 ⌄」），下方展开 6 大空间级模块：
+
+
+1. 设备管理（一级直达，不设多余子菜单；支持空间内 1–3 级通用分组树与设备 KV 标签筛选）
+2. 产品与接入：产品管理 / 驱动与解析 / 工业点位模板 / 接入通道（空间级主动轮询专有通道：Modbus-TCP/RTU、OPC UA、串口服务器，执行 1:1 物理防冲突）
+3. 告警中心：活动告警 / 历史告警 / 告警规则
+4. 北向开放：外部应用与租约 / 订阅与死信（MQ / Webhook）/ 游标补数调试
+5. 运维与安全：L2 双人审批 / 联动与熔断 / L1~L5 链路观测 / 反控审计
+6. 空间设置：成员与角色 / 跨空间共享 / 存储与保留策略 / 空间信息与移交
+2.3 Level 3：页面内部 · 设备详情工作台（6 Tabs）
+从「设备管理」点击任意设备进入页内工作台（不挂在左侧主菜单），固定 6 个页签：
+
+
+1. 实时遥测与时序（高频时序曲线与最新上报点位）
+2. 设备影子（Desired / Reported 期望与上报态比对）
+3. 反控调试（L0–L3 风险分级指令下发与参数边界校验）
+4. 告警记录（单设备关联活动与历史告警）
+5. 链路诊断（所属通道/网关状态、报文抓取与 M3 解码沙箱）
+6. 基础信息与标签（设备角色、所属通道、通用分组与 KV Tags）
+3. 可直接落盘的 shadcn/ui Tokens（Tailwind v4）
+以下 CSS 变量同时兼容 shadcn/ui 标准语义变量与 6 组宝石微距彩标、4 套确定性光球 Mesh 渐变预设，可直接作为前端项目与 AI Studio Build 的 globals.css / tokens.css：
+
+
+@import "tailwindcss";
+
+
+:root {
+  /* === 1. 95% 中性工程舞台（Standard shadcn/ui tokens） === */
+  --background: #ffffff;
+  --foreground: #111113;
+
+
+  --card: #ffffff;
+  --card-foreground: #111113;
+
+
+  --popover: #ffffff;
+  --popover-foreground: #111113;
+
+
+  /* 主按钮固定为高对比墨黑，而非品牌彩色 */
+  --primary: #111113;
+  --primary-foreground: #ffffff;
+
+
+  /* 次级按钮与标签底色 */
+  --secondary: #f4f4f6;
+  --secondary-foreground: #27272a;
+
+
+  /* 弱化底色与辅助说明文字 */
+  --muted: #f4f4f6;
+  --muted-foreground: #71717a;
+
+
+  /* 列表 Hover / 选中胶囊底色 */
+  --accent: #efeff2;
+  --accent-foreground: #111113;
+
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+
+  /* 发丝线与表单边框 */
+  --border: #eaeaef;
+  --input: #e4e4ea;
+  --ring: #2563eb;
+
+
+  /* 侧边栏专用中性层 */
+  --sidebar: #fafafa;
+  --sidebar-foreground: #3f3f46;
+  --sidebar-primary: #111113;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #efeff2;
+  --sidebar-accent-foreground: #111113;
+  --sidebar-border: #eaeaef;
+  --sidebar-ring: #2563eb;
+
+
+  /* === 2. 5% 宝石微距彩标（仅限 14-16px 图标、状态点、数据条） === */
+  --jewel-cobalt: #2563eb;       /* 数据进度条、活跃指标、链接与焦点 */
+  --jewel-cobalt-soft: #eff6ff;
+
+
+  --jewel-orchid: #9333ea;       /* 产品模板、协议驱动、设计/解析类 */
+  --jewel-orchid-soft: #faf5ff;
+
+
+  --jewel-teal: #0d9488;         /* 北向开放、通道桥接、外部应用 */
+  --jewel-teal-soft: #f0fdfa;
+
+
+  --jewel-amber: #d97706;        /* 告警规则、审批待办、忙碌/降级状态 */
+  --jewel-amber-soft: #fffbeb;
+
+
+  --jewel-emerald: #10b981;      /* 在线/健康、通道畅通、校验通过 */
+  --jewel-emerald-soft: #ecfdf5;
+
+
+  --jewel-indigo: #4f46e5;       /* 共享接入端点、系统级空间标识 */
+  --jewel-indigo-soft: #eef2ff;
+
+
+  /* === 3. 实体光球 Mesh 渐变预设（按空间/设备 ID 哈希确定性分配） === */
+  --orb-aurora: radial-gradient(circle at 28% 28%, #6ee7b7 0%, #3b82f6 52%, #f43f5e 100%);
+  --orb-nebula: radial-gradient(circle at 30% 25%, #c084fc 0%, #818cf8 55%, #38bdf8 100%);
+  --orb-solar:  radial-gradient(circle at 32% 28%, #fde047 0%, #fb923c 55%, #ec4899 100%);
+  --orb-lagoon: radial-gradient(circle at 28% 30%, #2dd4bf 0%, #38bdf8 55%, #a855f7 100%);
+
+
+  /* === 4. 圆角与布局尺寸标尺 === */
+  --radius: 0.5rem;              /* 8px: 按钮、输入框、侧栏选中胶囊 */
+  --radius-card: 0.75rem;        /* 12px: 实体卡片、内嵌指标框 */
+  --radius-pill: 9999px;         /* 全圆角: 状态胶囊、进度条、光球 */
+
+
+  --layout-sidebar-w: 232px;
+  --layout-inspector-w: 304px;
+  --layout-topbar-h: 52px;
+}
+
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+
+
+  --color-jewel-cobalt: var(--jewel-cobalt);
+  --color-jewel-orchid: var(--jewel-orchid);
+  --color-jewel-teal: var(--jewel-teal);
+  --color-jewel-amber: var(--jewel-amber);
+  --color-jewel-emerald: var(--jewel-emerald);
+  --color-jewel-indigo: var(--jewel-indigo);
+
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-card);
+  --radius-full: var(--radius-pill);
+
+
+  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+4. 组件库封装清单
+4.1 10 个定制版 shadcn/ui 基础原语
+原语组件
+	定制规范与默认变体
+	Button
+	default 为 #111113 墨黑实心（h-8 px-3 text-[13px]）；outline 为 #FFFFFF 底 + 1px #EAEAEF 边；新增 icon-ghost 用于顶栏检视器开关与收藏星标
+	Sidebar
+	固定 232px 宽 + #FAFAFA 底；内置两级切换头（顶级平台视图 vs 空间内返回与切换器）；左侧图标强制 15px 并绑定对应 --jewel-* 微彩，右侧计数徽章用纯灰 tabular-nums
+	Card
+	rounded-[12px] border border-border bg-card shadow-none，悬停仅加深边框至 #D4D4DC，禁止浮动大阴影；内边距统一 14px 16px
+	Badge
+	默认 subtle 变体为 #F4F4F6 浅灰圆角块（用于 KV 标签）；状态类禁用高饱和实心底色，改为透明底 + 宝石色微图标 + 中性灰字
+	Input / Command
+	侧栏顶部内置 ⌘K 全局快搜触发框（h-8 bg-white border-border）；主画布筛选栏支持内联搜索框 + / 快捷键提示 + 多维下拉筛选与 Clear 复位
+	Tabs / ToggleGroup
+	视图切换（Grid / List）采用 #F4F4F6 槽底 + 选中项纯白微浮片；设备详情工作台 6 Tab 采用下划线式，选中态 2px 墨黑或钴蓝底边
+	Progress / Slider
+	轨道统一 #EFEFF2（h-2 rounded-full），活跃数据条固定 --jewel-cobalt（#2563EB），支持双轨对比（通道吞吐/采集覆盖时段）与竖线当前时刻指针
+	Table
+	列表模式与告警/审计表无外框线，仅保留 1px #EAEAEF 行分隔线；表头 12px text-muted-foreground font-medium，行高 44px，数值列强制 tabular-nums
+	Sheet / ResizablePanel
+	桌面端右侧 304px 检视器常驻可折叠（非遮罩弹层），窄屏自动降级为 Sheet 抽屉，确保 1440px 与 1920px 下布局均衡
+	DropdownMenu / Popover
+	空间切换器、筛选菜单统一 rounded-[10px] border-border shadow-xs，菜单项高 32px，支持左侧 EntityOrb(xs) 图标位
+	4.2 6 个 wac-iiot 专属业务复合组件
+1. ThreePaneShell（三栏两级工作台骨架）：统一承载左导航 + 中画布 + 右可折叠 Inspector。内置 scope="platform" | "space" 状态，点击「我的空间」任意项即可无刷新切入空间内 6 大模块并同步更新顶栏面包屑。
+2. EntityOrb（发光渐变实体光球）：用于标识项目空间、共享接入端点、关键网关设备。提供 xs(16px) / sm(20px) / md(36px) / lg(48px) 四档尺寸，按实体 seed 哈希确定性映射 aurora / nebula / solar / lagoon 渐变预设。
+3. SectionGroupHeader（微彩图标分组头）：固定结构为「14px 宝石微彩图标 + 13px font-semibold 组名 + 12px muted 计数」，上下留白 20px / 10px，不使用灰色通栏背景条。
+4. StatusPill（极简状态指示器）：采用「14px 线性微彩图标（或 6px 状态圆点） + 12px 柔和灰字」：在线/健康配 --jewel-emerald，告警/待审批配 --jewel-amber，离线/断开配 #A1A1AA，异常熔断配 --destructive。
+5. MetricBarCard（右栏内嵌指标卡片）：固定 #FFFFFF 底 + 1px #EAEAEF 边 + 12px 圆角 + --jewel-cobalt 钴蓝数据条，用于展示通道 24h 心跳覆盖、采集成功率、空间配额使用率。
+6. KeyValueMetaList（右栏结构化属性清单）：左列固定 88px 弱化灰标签，右列对齐值（支持嵌入微彩图标、EntityOrb、可复制等宽编码与 KV 标签组）。
+5. Google AI Studio Build 生成防跑偏红线清单
+后续基于本规范生成 Google AI Studio Build 需求 Prompt 时，必须显式携带以下 5 条约束：
+
+
+1. 严格守住 95/5 色彩比例：主画布纯白、侧栏 #FAFAFA、所有主操作按钮一律墨黑 #111113，严禁把主按钮或侧栏选中态染成蓝色/橙色/紫色大色块。
+2. 零阴影发丝线美学：卡片与面板只用 1px #EAEAEF 边框分隔，禁止使用 shadow-md / shadow-lg 制造廉价悬浮感。
+3. 微彩只落在 5% 触点：6 组宝石色仅允许出现在 14–16px 图标、状态圆点、钴蓝数据进度条与 EntityOrb 渐变球上。
+4. 强制三栏与两级切换：必须实装 Level 1（平台治理 + 我的空间）与 Level 2（返回顶级 + 空间切换器 + 6 大模块）的真实交互切换，以及右侧 304px Inspector 的点选联动与折叠。
+5. 业务数据真实且无裸编号：示例数据使用真实工业 IoT 语境（如华东仓主空间、EMQX 共享接入端点、Modbus-TCP 轮询通道、PLC 网关与传感器子设备），任何编码必须附带可读中文名称。
