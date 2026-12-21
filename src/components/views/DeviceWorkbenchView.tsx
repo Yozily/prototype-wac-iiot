@@ -281,12 +281,12 @@ export function DeviceWorkbenchView({
                   <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
                   <XAxis
                     dataKey="time"
-                    tick={{ fontSize: 11, fill: 'var(--chart-tick)', fontFamily: 'Inter, "Noto Sans SC", sans-serif' }}
+                    tick={{ fontSize: 11, fill: 'var(--chart-tick)', fontFamily: 'var(--font-sans)' }}
                     axisLine={{ stroke: 'var(--chart-grid)' }}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: 'var(--chart-tick)', fontFamily: 'Inter, "Noto Sans SC", sans-serif' }}
+                    tick={{ fontSize: 11, fill: 'var(--chart-tick)', fontFamily: 'var(--font-sans)' }}
                     axisLine={false}
                     tickLine={false}
                     width={46}

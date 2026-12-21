@@ -124,51 +124,50 @@ const navItemVariants = {
 const canvasVariants = {
   initial: ({ dir, isScopeSwitch }: { dir: 1 | -1 | 0; isScopeSwitch: boolean }) => {
     if (!isScopeSwitch) {
-      return { opacity: 0, y: 10, x: 0, scale: 1 };
+      return { opacity: 0, y: 10, x: 0 };
     }
     if (dir > 0) {
-      return { opacity: 0, x: 34, y: 0, scale: 0.98 };
+      return { opacity: 0, x: 28, y: 0 };
     }
     if (dir < 0) {
-      return { opacity: 0, x: -34, y: 0, scale: 1.015 };
+      return { opacity: 0, x: -28, y: 0 };
     }
-    return { opacity: 0, y: 18, x: 0, scale: 0.986 };
+    return { opacity: 0, y: 16, x: 0 };
   },
   animate: ({ isScopeSwitch }: { dir: 1 | -1 | 0; isScopeSwitch: boolean }) => ({
     opacity: 1,
     x: 0,
     y: 0,
-    scale: 1,
     transition: {
-      duration: isScopeSwitch ? 0.3 : 0.2,
+      duration: isScopeSwitch ? 0.28 : 0.18,
       ease: EASE_QUINT,
+    },
+    transitionEnd: {
+      transform: 'none',
     },
   }),
   exit: ({ dir, isScopeSwitch }: { dir: 1 | -1 | 0; isScopeSwitch: boolean }) => {
     if (!isScopeSwitch) {
-      return { opacity: 0, y: -6, transition: { duration: 0.14, ease: EASE_QUINT } };
+      return { opacity: 0, y: -6, transition: { duration: 0.13, ease: EASE_QUINT } };
     }
     if (dir > 0) {
       return {
         opacity: 0,
-        x: -24,
-        scale: 1.012,
-        transition: { duration: 0.18, ease: EASE_QUINT },
+        x: -20,
+        transition: { duration: 0.16, ease: EASE_QUINT },
       };
     }
     if (dir < 0) {
       return {
         opacity: 0,
-        x: 24,
-        scale: 0.984,
-        transition: { duration: 0.18, ease: EASE_QUINT },
+        x: 20,
+        transition: { duration: 0.16, ease: EASE_QUINT },
       };
     }
     return {
       opacity: 0,
-      y: -14,
-      scale: 0.99,
-      transition: { duration: 0.16, ease: EASE_QUINT },
+      y: -12,
+      transition: { duration: 0.15, ease: EASE_QUINT },
     };
   },
 };
@@ -524,7 +523,7 @@ export function ThreePaneShell({
         >
           <div className="w-[232px] h-full flex flex-col">
             {/* Region 1: Top Brand / Space Identity Switcher + Collapse Button */}
-            <div className="px-2.5 pt-3 pb-1.5 space-y-2">
+            <div className="px-2.5 pt-3 pb-1 space-y-2">
               <div className="h-[34px] flex items-center justify-between gap-1 relative" ref={switcherRef}>
                 <button
                   type="button"
@@ -600,10 +599,10 @@ export function ThreePaneShell({
                       key="workspace-switcher-menu"
                       role="menu"
                       aria-label={t('空间列表', 'Workspaces')}
-                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -4, scale: 0.98 }}
-                      transition={{ duration: 0.16, ease: EASE_QUINT }}
+                      initial={{ opacity: 0, y: -5 }}
+                      animate={{ opacity: 1, y: 0, transitionEnd: { transform: 'none' } }}
+                      exit={{ opacity: 0, y: -3 }}
+                      transition={{ duration: 0.14, ease: EASE_QUINT }}
                       className="absolute left-0 right-0 top-[38px] z-40 rounded-[10px] bg-popover border border-border shadow-xs py-1.5"
                     >
                       {/* Top-anchored Platform Overview item (aligned 18px badge with space orbs below) */}
@@ -732,7 +731,7 @@ export function ThreePaneShell({
             {/* Region 3: Scrollable Navigation Tree — Choreographed Staggered Swap + Gliding Active Pill */}
             <nav
               aria-label={t('主导航', 'Primary navigation')}
-              className="relative flex-1 overflow-y-auto overflow-x-hidden px-2.5 pt-2 pb-3"
+              className="relative flex-1 overflow-y-auto overflow-x-hidden px-2.5 pt-1 pb-3"
             >
               <AnimatePresence mode="popLayout" initial={false} custom={dir}>
                 {scope === 'platform' ? (
@@ -981,12 +980,12 @@ export function ThreePaneShell({
                 <span className="flex items-center gap-2.5 min-w-0">
                   <EntityOrb preset="aurora" size="sm" />
                   <span className="min-w-0">
-                    <span className="block text-[12px] font-medium text-foreground truncate">
+                    <span className="block text-[12px] leading-[18px] font-medium text-foreground truncate">
                       {locale === 'zh-CN'
                         ? `${userProfile.name} · ${userProfile.roleTitle}`
                         : `${userProfile.name} · East Ops`}
                     </span>
-                    <span className="block text-[11px] text-muted-foreground font-num truncate">
+                    <span className="block text-[11px] leading-[16px] text-muted-foreground font-num truncate">
                       {userProfile.email}
                     </span>
                   </span>
@@ -1000,25 +999,25 @@ export function ThreePaneShell({
                     key="profile-popover"
                     role="menu"
                     aria-label={t('账号与安全设置', 'Account & Security')}
-                    initial={{ opacity: 0, y: 6, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                    transition={{ duration: 0.16, ease: EASE_QUINT }}
-                    className="absolute bottom-[60px] left-2 right-2 z-50 rounded-[11px] bg-popover border border-border shadow-md p-1.5 space-y-1"
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0, transitionEnd: { transform: 'none' } }}
+                    exit={{ opacity: 0, y: 3 }}
+                    transition={{ duration: 0.14, ease: EASE_QUINT }}
+                    className="absolute bottom-[62px] left-2 right-2 z-50 rounded-[11px] bg-popover border border-border shadow-md p-1.5 space-y-1"
                   >
                     {/* Compact Identity Header */}
                     <div className="px-2 py-1.5 flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-[12px] font-semibold text-foreground truncate">
+                        <div className="text-[12px] leading-[18px] font-semibold text-foreground truncate">
                           {userProfile.name}
                         </div>
-                        <div className="text-[10.5px] text-muted-foreground truncate">
+                        <div className="text-[10.5px] leading-[15px] text-muted-foreground truncate">
                           {userProfile.systemRole}
                         </div>
                       </div>
                       <span
                         title={t('二次认证：硬件 MFA 令牌已绑定')}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-jewel-emerald-soft text-jewel-emerald text-[10px] font-medium shrink-0"
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-jewel-emerald-soft text-jewel-emerald text-[10px] leading-[14px] font-medium shrink-0"
                       >
                         <ShieldCheck weight="Filled" className="w-2.5 h-2.5" />
                         <span>MFA</span>
@@ -1099,22 +1098,24 @@ export function ThreePaneShell({
 
                     <div className="border-t border-border" />
 
-                    {/* Inline Unified Appearance & Language Quick Controls */}
-                    <div className="px-1.5 py-1 space-y-1.5">
-                      <div className="flex items-center justify-between text-[10.5px] text-muted-foreground px-0.5">
-                        <span>{t('外观主题')}</span>
-                        <span>
-                          {theme === 'system'
-                            ? `${t('跟随系统')} · ${resolvedTheme === 'dark' ? t('夜间') : t('日间')}`
-                            : theme === 'dark'
-                            ? t('夜间模式')
-                            : t('日间模式')}
+                    {/* Inline Unified Language & Appearance Quick Controls */}
+                    <div className="px-1 py-1 space-y-1.5">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={toggleLocale}
+                        className="w-full h-7 px-1.5 rounded-[6px] flex items-center justify-between text-[11.5px] text-muted-foreground hover:bg-sidebar-accent hover:text-foreground transition-colors cursor-pointer"
+                      >
+                        <span>{t('界面语言')}</span>
+                        <span className="font-num text-[11px] text-foreground/85 font-medium">
+                          {locale === 'zh-CN' ? '简体中文' : 'English'}
                         </span>
-                      </div>
+                      </button>
+
                       <div
                         role="radiogroup"
                         aria-label={t('外观主题')}
-                        className="grid grid-cols-3 gap-0.5 p-0.5 rounded-[8px] bg-secondary/80 border border-border"
+                        className="mx-0.5 grid grid-cols-3 gap-0.5 p-0.5 rounded-[8px] bg-secondary/80 border border-border"
                       >
                         {(
                           [
@@ -1149,21 +1150,6 @@ export function ThreePaneShell({
                           );
                         })}
                       </div>
-
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={toggleLocale}
-                        className="w-full h-7 px-1.5 rounded-[6px] flex items-center justify-between text-[11.5px] text-muted-foreground hover:bg-sidebar-accent hover:text-foreground transition-colors cursor-pointer"
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <Globe className="w-3.5 h-3.5 text-jewel-indigo shrink-0" />
-                          <span>{t('界面语言')}</span>
-                        </span>
-                        <span className="font-num text-[11px] text-foreground/80">
-                          {locale === 'zh-CN' ? '简体中文' : 'English'}
-                        </span>
-                      </button>
                     </div>
 
                     <div className="border-t border-border" />
@@ -1339,10 +1325,10 @@ export function ThreePaneShell({
                       key="theme-menu-popover"
                       role="menu"
                       aria-label={t('外观主题')}
-                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -4, scale: 0.98 }}
-                      transition={{ duration: 0.16, ease: EASE_QUINT }}
+                      initial={{ opacity: 0, y: -5 }}
+                      animate={{ opacity: 1, y: 0, transitionEnd: { transform: 'none' } }}
+                      exit={{ opacity: 0, y: -3 }}
+                      transition={{ duration: 0.14, ease: EASE_QUINT }}
                       className="absolute right-0 top-[calc(100%+6px)] z-50 w-[176px] rounded-[10px] bg-popover border border-border shadow-xs p-1 space-y-0.5"
                     >
                       {(
@@ -1445,7 +1431,7 @@ export function ThreePaneShell({
                   initial="initial"
                   animate="animate"
                   exit="exit"
-                  className="w-full will-change-transform"
+                  className="w-full"
                 >
                   {children}
                 </motion.div>

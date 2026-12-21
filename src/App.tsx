@@ -57,10 +57,10 @@ import { CommandPaletteModal } from './components/shell/CommandPaletteModal';
 import {
   AccountSettingsModal,
   SignOutConfirmModal,
-  SignedOutGate,
   type AccountSettingsTab,
   type UserAccountProfile,
 } from './components/shell/AccountSessionModals';
+import { LoginPageView } from './components/shell/LoginPageView';
 import {
   AuditLogInspector,
   NewSpaceModal,
@@ -137,7 +137,14 @@ export default function App() {
   });
   const [accountModalTab, setAccountModalTab] = useState<AccountSettingsTab | null>(null);
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
-  const [signedOut, setSignedOut] = useState(false);
+  const [activeSiteId, setActiveSiteId] = useState<string>('DG');
+  const [justSignedOut, setJustSignedOut] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('autostart') === '1') return true;
+    return window.sessionStorage.getItem('wac-iiot-oidc-session') === 'active';
+  });
 
   // === Navigation State ===
   const [scope, setScope] = useState<NavScope>('platform');
@@ -872,9 +879,9 @@ export default function App() {
           {workbenchDevice ? (
             <motion.div
               key={`workbench-${workbenchDevice.id}`}
-              initial={{ opacity: 0, x: 22, scale: 0.988 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 16, scale: 0.99 }}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0, transitionEnd: { transform: 'none' } }}
+              exit={{ opacity: 0, x: 14 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
               <DeviceWorkbenchView
@@ -1028,9 +1035,9 @@ export default function App() {
           ) : (
             <motion.div
               key="device-list-view"
-              initial={{ opacity: 0, x: -16, scale: 0.992 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: -16, scale: 0.99 }}
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0, transitionEnd: { transform: 'none' } }}
+              exit={{ opacity: 0, x: -16 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               <DeviceManagementView
@@ -1365,16 +1372,19 @@ export default function App() {
     );
   };
 
-  if (signedOut) {
+  if (!isAuthenticated) {
     return (
-      <SignedOutGate
-        profile={userProfile}
-        onSignIn={(email) => {
-          if (email && email !== userProfile.email) {
-            setUserProfile((prev) => ({ ...prev, email }));
+      <LoginPageView
+        initialSiteId={activeSiteId}
+        justSignedOut={justSignedOut}
+        onAuthenticated={(site) => {
+          setActiveSiteId(site.siteId);
+          setJustSignedOut(false);
+          setIsAuthenticated(true);
+          if (typeof window !== 'undefined') {
+            window.sessionStorage.setItem('wac-iiot-oidc-session', 'active');
           }
-          setSignedOut(false);
-          showToast(`欢迎回来，${userProfile.name}（硬件 MFA 会话已建立）`);
+          showToast(`已通过 Flare IAM OIDC 登录站点 ${site.siteId}（${site.siteNameZh}）`);
         }}
       />
     );
@@ -1643,7 +1653,11 @@ export default function App() {
         onConfirm={() => {
           setSignOutConfirmOpen(false);
           setInspectorOpen(false);
-          setSignedOut(true);
+          setJustSignedOut(true);
+          setIsAuthenticated(false);
+          if (typeof window !== 'undefined') {
+            window.sessionStorage.removeItem('wac-iiot-oidc-session');
+          }
         }}
       />
     </>
