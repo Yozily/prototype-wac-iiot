@@ -14,7 +14,6 @@ import {
   Sun,
   ThemeAuto,
 } from '../primitives/Icons';
-import { EntityOrb } from '../primitives/CorePrimitives';
 import { Button } from '../ui/button';
 import { useAppPreferences } from '../../contexts/AppPreferencesContext';
 import { cn } from '../../lib/utils';
@@ -26,60 +25,138 @@ export interface OidcSiteConfig {
   siteNameEn: string;
   regionZh: string;
   regionEn: string;
+  cidr: string;
+  protocols: string;
   issuerUrl: string;
   clientId: string;
   redirectUri: string;
   scope: string;
-  spacesPreview: { nameZh: string; nameEn: string; orb: 'aurora' | 'nebula' | 'solar' | 'lagoon' }[];
+  spacesPreview: {
+    code: string;
+    nameZh: string;
+    nameEn: string;
+    online: number;
+    total: number;
+    channels: number;
+  }[];
 }
 
 export const OIDC_SITES: OidcSiteConfig[] = [
   {
     siteId: 'DG',
-    siteNameZh: '东莞制造基地站点',
-    siteNameEn: 'Dongguan Manufacturing Site',
-    regionZh: '华南制造专网 · 10.30.0.0/16',
-    regionEn: 'South China Industrial Net · 10.30.0.0/16',
+    siteNameZh: '东莞制造基地',
+    siteNameEn: 'Dongguan Manufacturing',
+    regionZh: '华南制造专网',
+    regionEn: 'South China Industrial Net',
+    cidr: '10.30.0.0/16',
+    protocols: 'Modbus TCP · OPC UA · MQTT',
     issuerUrl: 'http://localhost:10014',
     clientId: 'wac-iiot-web',
     redirectUri: 'http://localhost:3000/auth/callback',
     scope: 'openid profile wac.site.dg wac.spaces',
     spacesPreview: [
-      { nameZh: '东莞二期 · 产线专网', nameEn: 'Dongguan P2 · Line Net', orb: 'nebula' },
-      { nameZh: '华东仓 · 主空间', nameEn: 'East Hub · Primary', orb: 'aurora' },
-      { nameZh: '公辅能源 · 计量空间', nameEn: 'Utilities · Metering', orb: 'lagoon' },
+      {
+        code: 'SP-DG-P2',
+        nameZh: '东莞二期 · 产线专网',
+        nameEn: 'Dongguan P2 · Line',
+        online: 31,
+        total: 34,
+        channels: 5,
+      },
+      {
+        code: 'SP-EC-MAIN',
+        nameZh: '华东仓 · 主空间',
+        nameEn: 'East Hub · Primary',
+        online: 48,
+        total: 52,
+        channels: 6,
+      },
+      {
+        code: 'SP-UTIL-01',
+        nameZh: '公辅能源 · 计量空间',
+        nameEn: 'Utilities · Metering',
+        online: 19,
+        total: 19,
+        channels: 3,
+      },
     ],
   },
   {
     siteId: 'EC',
-    siteNameZh: '华东一期核心站点',
-    siteNameEn: 'East China Core Site',
-    regionZh: '华东履约专网 · 10.20.0.0/16',
-    regionEn: 'East China Core Net · 10.20.0.0/16',
+    siteNameZh: '华东核心机房',
+    siteNameEn: 'East China Core',
+    regionZh: '华东履约专网',
+    regionEn: 'East China Core Net',
+    cidr: '10.20.0.0/16',
+    protocols: 'Modbus TCP · S7 · MQTT',
     issuerUrl: 'https://iam.ec.wac.internal',
     clientId: 'wac-iiot-web',
     redirectUri: 'https://console.ec.wac.internal/auth/callback',
     scope: 'openid profile wac.site.ec wac.spaces',
     spacesPreview: [
-      { nameZh: '华东仓 · 主空间', nameEn: 'East Hub · Primary', orb: 'aurora' },
-      { nameZh: '公辅能源 · 计量空间', nameEn: 'Utilities · Metering', orb: 'lagoon' },
-      { nameZh: '外部集成商 · 调试沙箱', nameEn: 'Integrator · Sandbox', orb: 'solar' },
+      {
+        code: 'SP-EC-MAIN',
+        nameZh: '华东仓 · 主空间',
+        nameEn: 'East Hub · Primary',
+        online: 48,
+        total: 52,
+        channels: 6,
+      },
+      {
+        code: 'SP-UTIL-01',
+        nameZh: '公辅能源 · 计量空间',
+        nameEn: 'Utilities · Metering',
+        online: 19,
+        total: 19,
+        channels: 3,
+      },
+      {
+        code: 'SP-EXT-TEST',
+        nameZh: '外部集成商 · 调试沙箱',
+        nameEn: 'Integrator · Sandbox',
+        online: 4,
+        total: 6,
+        channels: 2,
+      },
     ],
   },
   {
     siteId: 'SH-DMZ',
-    siteNameZh: '上海集成联调沙箱站',
-    siteNameEn: 'Shanghai DMZ Staging Site',
-    regionZh: 'DMZ 外包隔离网段 · 10.90.0.0/16',
-    regionEn: 'DMZ Staging Subnet · 10.90.0.0/16',
+    siteNameZh: '上海联调沙箱',
+    siteNameEn: 'Shanghai DMZ Staging',
+    regionZh: 'DMZ 外包隔离网段',
+    regionEn: 'DMZ Staging Subnet',
+    cidr: '10.90.0.0/16',
+    protocols: 'MQTT · HTTP · CoAP',
     issuerUrl: 'https://iam.dmz.wac.internal',
     clientId: 'wac-iiot-web-staging',
     redirectUri: 'https://staging.wac.internal/auth/callback',
     scope: 'openid profile wac.site.dmz',
     spacesPreview: [
-      { nameZh: '外部集成商 · 调试沙箱', nameEn: 'Integrator · Sandbox', orb: 'solar' },
-      { nameZh: '华东仓 · 主空间', nameEn: 'East Hub · Primary', orb: 'aurora' },
-      { nameZh: '东莞二期 · 产线专网', nameEn: 'Dongguan P2 · Line Net', orb: 'nebula' },
+      {
+        code: 'SP-EXT-TEST',
+        nameZh: '外部集成商 · 调试沙箱',
+        nameEn: 'Integrator · Sandbox',
+        online: 4,
+        total: 6,
+        channels: 2,
+      },
+      {
+        code: 'SP-EC-MAIN',
+        nameZh: '华东仓 · 主空间',
+        nameEn: 'East Hub · Primary',
+        online: 48,
+        total: 52,
+        channels: 6,
+      },
+      {
+        code: 'SP-DG-P2',
+        nameZh: '东莞二期 · 产线专网',
+        nameEn: 'Dongguan P2 · Line',
+        online: 31,
+        total: 34,
+        channels: 5,
+      },
     ],
   },
 ];
@@ -108,6 +185,9 @@ export function LoginPageView({
   const timersRef = useRef<number[]>([]);
 
   const activeSite = OIDC_SITES.find((s) => s.siteId === selectedSiteId) ?? OIDC_SITES[0];
+  const totalOnline = activeSite.spacesPreview.reduce((acc, s) => acc + s.online, 0);
+  const totalDevices = activeSite.spacesPreview.reduce((acc, s) => acc + s.total, 0);
+  const totalChannels = activeSite.spacesPreview.reduce((acc, s) => acc + s.channels, 0);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -162,139 +242,189 @@ export function LoginPageView({
   };
 
   return (
-    <div className="min-h-screen w-full bg-background text-foreground grid grid-cols-1 lg:grid-cols-[1.08fr_1fr]">
-      {/* === LEFT ARCHITECTURAL BRAND & OIDC TOPOLOGY STAGE === */}
-      <aside className="relative hidden lg:flex flex-col justify-between p-10 xl:p-14 bg-sidebar border-r border-border overflow-hidden">
-        {/* Quiet Architectural Coordinate Dot Field (3.5% ink) */}
+    <div className="min-h-screen w-full bg-background text-foreground grid grid-cols-1 lg:grid-cols-[1.12fr_1fr]">
+      {/* === LEFT ARCHITECTURAL INDUSTRIAL STAGE (COMPOSED, ORTHOGONAL, ZERO GLOW) === */}
+      <aside className="relative hidden lg:flex flex-col justify-between p-10 xl:p-14 bg-sidebar border-r border-border overflow-hidden select-none">
+        {/* Precision Orthogonal Engineering Grid (4% ink hairline drafting surface) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.42] dark:opacity-[0.22]"
+          className="pointer-events-none absolute inset-0 opacity-[0.45] dark:opacity-[0.3]"
           style={{
             backgroundImage:
-              'radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0)',
-            backgroundSize: '24px 24px',
+              'linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
           }}
         />
+        {/* Quiet edge vignette so the drafting grid recedes calmly into borders */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,var(--sidebar)_98%)]"
+        />
 
-        {/* Top Single-Line Brand Mark */}
-        <div className="relative z-10 flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-[8px] bg-primary text-primary-foreground inline-flex items-center justify-center shrink-0">
-            <span className="w-3 h-3 rounded-full bg-gradient-to-tr from-[#38BDF8] via-[#60A5FA] to-[#A78BFA]" />
-          </span>
-          <span className="text-[15px] font-semibold tracking-tight text-foreground whitespace-nowrap">
-            WAC-IIoT
+        {/* Top Single-Line Brand Lockup */}
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="w-7 h-7 rounded-[7px] bg-primary text-primary-foreground inline-flex items-center justify-center shrink-0">
+              <span className="w-2.5 h-2.5 rounded-[3px] bg-primary-foreground/90" />
+            </span>
+            <span className="text-[15px] font-semibold tracking-tight text-foreground whitespace-nowrap">
+              WAC-IIoT
+            </span>
+          </div>
+          <span className="text-[11.5px] font-num text-muted-foreground">
+            {activeSite.cidr}
           </span>
         </div>
 
-        {/* Center Editorial Story + Live Site-Linked OIDC Architecture Diagram */}
-        <div className="relative z-10 max-w-[520px] space-y-8 my-auto py-8">
-          <div className="space-y-3.5">
-            <p className="text-[12.5px] font-medium text-muted-foreground tracking-normal">
+        {/* Center Composed Industrial Schematic Plate (Orthogonal 3-Tier Control Architecture) */}
+        <div className="relative z-10 my-auto py-8 flex items-center justify-center">
+          <div className="relative w-full max-w-[464px] p-5">
+            {/* Subtle CAD Corner Registration Marks */}
+            <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-border-hover" />
+            <span aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-border-hover" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l border-border-hover" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-border-hover" />
+
+            <motion.div
+              key={activeSite.siteId}
+              initial={{ opacity: 0.7 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.18, ease: EASE_QUINT }}
+              className="space-y-0"
+            >
+              {/* Tier 01: Identity Authority Bar */}
+              <div className="rounded-[8px] bg-card border border-border px-4 py-3 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Lock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                  <span className="text-[12.5px] font-medium text-foreground truncate">
+                    Flare IAM
+                  </span>
+                </div>
+                <span className="text-[11.5px] font-num text-muted-foreground shrink-0">
+                  OIDC 2.0 · PKCE S256
+                </span>
+              </div>
+
+              {/* Orthogonal Vertical Trunk 1 */}
+              <div className="h-6 flex flex-col items-center justify-center" aria-hidden="true">
+                <div className="w-px h-full bg-border-hover relative">
+                  <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-sidebar border border-border-hover" />
+                </div>
+              </div>
+
+              {/* Tier 02: Site Gateway Core */}
+              <div className="rounded-[8px] bg-card border border-border overflow-hidden">
+                <div className="px-4 py-3.5 flex items-baseline justify-between gap-4 border-b border-border">
+                  <div className="flex items-baseline gap-2.5 min-w-0">
+                    <span className="text-[22px] leading-none font-semibold font-num tracking-tight text-foreground">
+                      {activeSite.siteId}
+                    </span>
+                    <span className="text-[12.5px] text-muted-foreground truncate">
+                      {locale === 'zh-CN' ? activeSite.siteNameZh : activeSite.siteNameEn}
+                    </span>
+                  </div>
+                  <span className="text-[11.5px] font-num text-muted-foreground shrink-0">
+                    {activeSite.cidr}
+                  </span>
+                </div>
+
+                {/* Crisp 3-Column Tabular Site Telemetry Summary */}
+                <div className="grid grid-cols-3 divide-x divide-border bg-muted/35">
+                  <div className="px-3.5 py-2.5">
+                    <div className="text-[10.5px] text-muted-foreground">
+                      {t('隔离空间', 'Spaces')}
+                    </div>
+                    <div className="text-[14px] font-semibold font-num text-foreground mt-0.5">
+                      {activeSite.spacesPreview.length}
+                    </div>
+                  </div>
+                  <div className="px-3.5 py-2.5">
+                    <div className="text-[10.5px] text-muted-foreground">
+                      {t('专有通道', 'Channels')}
+                    </div>
+                    <div className="text-[14px] font-semibold font-num text-foreground mt-0.5">
+                      {totalChannels}
+                    </div>
+                  </div>
+                  <div className="px-3.5 py-2.5">
+                    <div className="text-[10.5px] text-muted-foreground">
+                      {t('在线设备', 'Devices')}
+                    </div>
+                    <div className="text-[14px] font-semibold font-num text-foreground mt-0.5">
+                      {totalOnline}
+                      <span className="text-muted-foreground font-normal">/{totalDevices}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Orthogonal Vertical Trunk 2 */}
+              <div className="h-6 flex flex-col items-center justify-center" aria-hidden="true">
+                <div className="w-px h-full bg-border-hover relative">
+                  <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-sidebar border border-border-hover" />
+                </div>
+              </div>
+
+              {/* Tier 03: Isolated Project Spaces Rack Ledger */}
+              <div className="rounded-[8px] bg-card border border-border divide-y divide-border overflow-hidden">
+                {activeSite.spacesPreview.map((sp) => {
+                  const pct = Math.round((sp.online / sp.total) * 100);
+                  return (
+                    <div
+                      key={sp.code}
+                      className="px-4 py-2.5 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0 flex items-center gap-2.5">
+                        <span className="text-[11px] font-num text-muted-foreground w-[76px] shrink-0">
+                          {sp.code}
+                        </span>
+                        <span className="text-[12.5px] font-medium text-foreground truncate">
+                          {locale === 'zh-CN' ? sp.nameZh : sp.nameEn}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <div className="w-12 h-[3px] bg-secondary rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-foreground/65 rounded-full"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span className="text-[11.5px] font-num text-muted-foreground w-[38px] text-right">
+                          {sp.online}/{sp.total}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Bottom Grounded Industrial Signature */}
+        <div className="relative z-10 flex items-end justify-between gap-6">
+          <div className="space-y-1">
+            <h2 className="text-[20px] xl:text-[22px] leading-[1.25] font-semibold tracking-tight text-foreground">
               {t('工业物联网控制平面', 'Industrial IoT Control Plane')}
+            </h2>
+            <p className="text-[12px] text-muted-foreground font-num">
+              {locale === 'zh-CN' ? activeSite.regionZh : activeSite.regionEn}
               <span aria-hidden="true" className="mx-2 text-border-hover">
                 ·
               </span>
-              <span>Flare IAM OIDC (PKCE)</span>
-            </p>
-            <h2 className="text-[30px] xl:text-[32px] leading-[1.24] font-semibold tracking-tight text-foreground [text-wrap:balance]">
-              {t(
-                '统一站点安全接入与多空间工业治理工作台',
-                'Unified Site SSO & Multi-Space Industrial Control Plane'
-              )}
-            </h2>
-            <p className="text-[13.5px] leading-[1.7] text-muted-foreground max-w-[460px]">
-              {t(
-                '通过中心化 OIDC (PKCE) 零口令鉴权进入对应工业站点，统一治理隔离项目空间、1:1 专有采集通道与 L2 双人反控审批闭环。',
-                'Enter your industrial deployment site via zero-password OIDC (PKCE) SSO for isolated workspaces, conflict-free polling channels, and dual-approval control.'
-              )}
+              {activeSite.protocols}
             </p>
           </div>
-
-          {/* Flat Single-Elevation Hairline Topology Diagram (Updates live when Site changes) */}
-          <div className="pt-6 border-t border-border space-y-5">
-            <div className="flex items-center justify-between text-[11.5px] text-muted-foreground">
-              <span>{t('单点认证与空间路由链路', 'Authentication & Space Routing Path')}</span>
-              <span className="font-num text-foreground/80">
-                {locale === 'zh-CN' ? activeSite.regionZh : activeSite.regionEn}
-              </span>
-            </div>
-
-            {/* 3-Node Horizontal Engineering Flow */}
-            <div className="grid grid-cols-[1fr_28px_1fr_28px_1.15fr] items-center gap-0">
-              {/* Node 1: Flare IAM */}
-              <div className="rounded-[10px] bg-card border border-border px-3.5 py-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
-                  <Lock className="w-3.5 h-3.5 text-jewel-indigo shrink-0" />
-                  <span className="truncate">Flare IAM</span>
-                </div>
-                <div className="text-[11px] font-num text-muted-foreground truncate">
-                  PKCE · S256
-                </div>
-              </div>
-
-              {/* Hairline Connector 1 */}
-              <div className="flex items-center justify-center" aria-hidden="true">
-                <div className="w-full h-px bg-border relative">
-                  <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 border-t border-r border-muted-foreground/60 rotate-45" />
-                </div>
-              </div>
-
-              {/* Node 2: Active Site Gateway */}
-              <motion.div
-                key={activeSite.siteId}
-                initial={{ opacity: 0.65, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, ease: EASE_QUINT }}
-                className="rounded-[10px] bg-card border border-border px-3.5 py-3 space-y-1"
-              >
-                <div className="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
-                  <Server className="w-3.5 h-3.5 text-jewel-cobalt shrink-0" />
-                  <span className="font-num truncate">Site · {activeSite.siteId}</span>
-                </div>
-                <div className="text-[11px] font-num text-muted-foreground truncate">
-                  {activeSite.clientId}
-                </div>
-              </motion.div>
-
-              {/* Hairline Connector 2 */}
-              <div className="flex items-center justify-center" aria-hidden="true">
-                <div className="w-full h-px bg-border relative">
-                  <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 border-t border-r border-muted-foreground/60 rotate-45" />
-                </div>
-              </div>
-
-              {/* Node 3: Authorized Spaces Preview */}
-              <div className="rounded-[10px] bg-card border border-border px-3.5 py-2.5 space-y-1.5">
-                {activeSite.spacesPreview.map((sp) => (
-                  <div key={sp.nameZh} className="flex items-center gap-2 min-w-0">
-                    <EntityOrb preset={sp.orb} size="xs" />
-                    <span className="text-[11.5px] text-foreground/90 truncate">
-                      {locale === 'zh-CN' ? sp.nameZh : sp.nameEn}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Quiet Unboxed Trust Metadata */}
-        <div className="relative z-10 flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[12px] text-muted-foreground">
-          <span>OIDC 2.0 + PKCE</span>
-          <span aria-hidden="true">·</span>
-          <span>{t('1:1 通道独占防冲突', '1:1 Exclusive Channel Guard')}</span>
-          <span aria-hidden="true">·</span>
-          <span>{t('L2 双人反控审计闭环', 'L2 Dual-Approval Audit')}</span>
         </div>
       </aside>
 
-      {/* === RIGHT AUTHENTICATION STAGE === */}
+      {/* === RIGHT AUTHENTICATION STAGE (FOCUSED & ZERO-CLUTTER) === */}
       <main className="relative flex flex-col justify-between px-6 py-6 sm:px-10 lg:px-14 bg-background">
-        {/* Top Utility Row: Mobile Brand + Language & Unified Appearance Controls */}
+        {/* Top Utility Row: Mobile Brand + Language & Unified 3-State Theme */}
         <header className="flex items-center justify-between lg:justify-end gap-3">
           <div className="flex lg:hidden items-center gap-2">
-            <span className="w-6 h-6 rounded-[7px] bg-primary text-primary-foreground inline-flex items-center justify-center">
-              <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#38BDF8] via-[#60A5FA] to-[#A78BFA]" />
+            <span className="w-6 h-6 rounded-[6px] bg-primary text-primary-foreground inline-flex items-center justify-center">
+              <span className="w-2 h-2 rounded-[2px] bg-primary-foreground/90" />
             </span>
             <span className="text-[14px] font-semibold tracking-tight">WAC-IIoT</span>
           </div>
@@ -338,10 +468,10 @@ export function LoginPageView({
                     key="login-theme-menu"
                     role="menu"
                     aria-label={t('外观主题')}
-                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -4, scale: 0.98 }}
-                    transition={{ duration: 0.16, ease: EASE_QUINT }}
+                    initial={{ opacity: 0, y: -5 }}
+                    animate={{ opacity: 1, y: 0, transitionEnd: { transform: 'none' } }}
+                    exit={{ opacity: 0, y: -3 }}
+                    transition={{ duration: 0.14, ease: EASE_QUINT }}
                     className="absolute right-0 top-[calc(100%+6px)] z-50 w-[176px] rounded-[10px] bg-popover border border-border shadow-xs p-1 space-y-0.5"
                   >
                     {(
@@ -404,14 +534,14 @@ export function LoginPageView({
           </div>
         </header>
 
-        {/* Centered Single-Elevation Auth Column (Direct Evolution of Flare IAM OIDC Reference) */}
+        {/* Centered Single-Elevation Auth Column */}
         <motion.section
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0, transitionEnd: { transform: 'none' } }}
-          transition={{ duration: 0.26, ease: EASE_QUINT }}
-          className="w-full max-w-[420px] mx-auto my-auto py-8 space-y-6"
+          transition={{ duration: 0.2, ease: EASE_QUINT }}
+          className="w-full max-w-[392px] mx-auto my-auto py-8 space-y-6"
         >
-          {/* Interactive Site Selector (Honors [Server] 站点：DG from reference, upgraded to functional dropdown) */}
+          {/* Interactive Site Selector */}
           <div className="relative inline-block" ref={siteMenuRef}>
             <button
               type="button"
@@ -430,7 +560,7 @@ export function LoginPageView({
               <span aria-hidden="true" className="text-border-hover">
                 ·
               </span>
-              <span className="text-muted-foreground text-[12px] truncate max-w-[150px]">
+              <span className="text-muted-foreground text-[12px] truncate max-w-[140px]">
                 {locale === 'zh-CN' ? activeSite.siteNameZh : activeSite.siteNameEn}
               </span>
               <ChevronDown
@@ -447,11 +577,11 @@ export function LoginPageView({
                   key="site-dropdown"
                   role="listbox"
                   aria-label={t('工业站点列表', 'Industrial sites')}
-                  initial={{ opacity: 0, y: -4, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -4, scale: 0.98 }}
-                  transition={{ duration: 0.15, ease: EASE_QUINT }}
-                  className="absolute left-0 top-[calc(100%+6px)] z-40 w-[300px] rounded-[10px] bg-popover border border-border shadow-md p-1 space-y-0.5"
+                  initial={{ opacity: 0, y: -5 }}
+                  animate={{ opacity: 1, y: 0, transitionEnd: { transform: 'none' } }}
+                  exit={{ opacity: 0, y: -3 }}
+                  transition={{ duration: 0.14, ease: EASE_QUINT }}
+                  className="absolute left-0 top-[calc(100%+6px)] z-40 w-[290px] rounded-[10px] bg-popover border border-border shadow-md p-1 space-y-0.5"
                 >
                   {OIDC_SITES.map((site) => {
                     const selected = site.siteId === activeSite.siteId;
@@ -473,13 +603,13 @@ export function LoginPageView({
                         )}
                       >
                         <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 text-[12.5px] font-medium">
+                          <div className="flex items-center gap-1.5 text-[12.5px] leading-[18px] font-medium">
                             <span className="font-num font-semibold">{site.siteId}</span>
                             <span className="text-muted-foreground font-normal truncate">
                               {locale === 'zh-CN' ? site.siteNameZh : site.siteNameEn}
                             </span>
                           </div>
-                          <div className="text-[11px] font-num text-muted-foreground truncate mt-0.5">
+                          <div className="text-[11px] leading-[16px] font-num text-muted-foreground truncate mt-0.5">
                             {site.issuerUrl}
                           </div>
                         </div>
@@ -492,43 +622,35 @@ export function LoginPageView({
             </AnimatePresence>
           </div>
 
-          {/* Heading & Description (Exact Domain Copy from Reference) */}
-          <div className="space-y-2">
-            <h1 className="text-[26px] leading-[1.25] font-semibold tracking-tight text-foreground">
-              {t('登录 WAC IIoT 控制台', 'Sign in to WAC IIoT Console')}
+          {/* Minimal Heading */}
+          <div className="space-y-1.5">
+            <h1 className="text-[26px] leading-[1.24] font-semibold tracking-tight text-foreground">
+              {t('登录 WAC IIoT 控制台', 'Sign in to WAC IIoT')}
             </h1>
-            <p className="text-[13.5px] leading-[1.6] text-muted-foreground">
-              {t(
-                '通过 Flare IAM OIDC (PKCE) 安全认证进入站点与管理空间。',
-                'Authenticate via Flare IAM OIDC (PKCE) to access your site and managed spaces.'
-              )}
+            <p className="text-[13px] leading-[1.5] text-muted-foreground">
+              {t('Flare IAM OIDC (PKCE) 安全认证', 'Flare IAM OIDC (PKCE) SSO')}
             </p>
           </div>
 
-          {/* Quiet Session Sign-Out Confirmation Notice (only after explicit logout) */}
+          {/* Compact Sign-Out Confirmation (only after explicit sign-out) */}
           {justSignedOut && (
-            <div className="flex items-center gap-2 px-3 py-2 rounded-[9px] bg-jewel-emerald-soft/70 border border-jewel-emerald/20 text-[12px] text-jewel-emerald">
+            <div className="flex items-center gap-2 text-[12px] text-jewel-emerald">
               <ShieldCheck weight="Filled" className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {t(
-                  '已安全注销本地 OIDC 会话，可随时通过 Flare IAM 重新登录。',
-                  'Local OIDC session signed out safely. You may sign back in anytime.'
-                )}
-              </span>
+              <span>{t('已退出当前 OIDC 会话', 'Signed out of OIDC session')}</span>
             </div>
           )}
 
-          {/* Hairline OIDC Metadata Ledger (Flat single-elevation surface, crisp tabular alignment) */}
-          <div className="rounded-[12px] bg-muted/55 border border-border divide-y divide-border overflow-hidden">
+          {/* Hairline OIDC Metadata Ledger */}
+          <div className="rounded-[10px] bg-muted/55 border border-border divide-y divide-border overflow-hidden">
             <div className="px-4 py-3 flex items-center justify-between gap-4 text-[13px]">
               <span className="text-muted-foreground shrink-0">
-                {t('当前站点标识 (SiteId)', 'Current Site ID')}
+                {t('当前站点标识 (SiteId)', 'Site ID')}
               </span>
               <span className="font-semibold font-num text-foreground">{activeSite.siteId}</span>
             </div>
 
             <div className="px-4 py-3 flex items-center justify-between gap-4 text-[13px]">
-              <span className="text-muted-foreground shrink-0">{t('认证中心', 'Identity Issuer')}</span>
+              <span className="text-muted-foreground shrink-0">{t('认证中心', 'Issuer')}</span>
               <span className="flex items-center gap-1.5 min-w-0">
                 <span className="font-num text-foreground truncate">{activeSite.issuerUrl}</span>
                 <button
@@ -560,7 +682,7 @@ export function LoginPageView({
               variant="default"
               disabled={authPhase !== 'idle'}
               onClick={handleFlareIamLogin}
-              className="w-full h-11 rounded-[10px] text-[13.5px] font-medium gap-2"
+              className="w-full h-11 rounded-[9px] text-[13.5px] font-medium gap-2"
             >
               {authPhase === 'idle' ? (
                 <>
@@ -570,22 +692,19 @@ export function LoginPageView({
               ) : authPhase === 'pkce' ? (
                 <>
                   <Lock className="w-[15px] h-[15px] shrink-0" />
-                  <span>{t('正在发起 OIDC (PKCE) 安全校验…', 'Initiating OIDC (PKCE) handshake…')}</span>
+                  <span>{t('正在进行 PKCE 鉴权…', 'Verifying PKCE…')}</span>
                 </>
               ) : (
                 <>
                   <ShieldCheck weight="Filled" className="w-[15px] h-[15px] shrink-0" />
                   <span>
-                    {t(
-                      `认证通过，正在进入站点 ${activeSite.siteId}…`,
-                      `Verified, entering Site ${activeSite.siteId}…`
-                    )}
+                    {t(`正在进入站点 ${activeSite.siteId}…`, `Entering Site ${activeSite.siteId}…`)}
                   </span>
                 </>
               )}
             </Button>
 
-            {/* Collapsible OIDC PKCE Technical Diagnostics (Hidden by default to keep surface pure) */}
+            {/* Collapsible OIDC Parameters */}
             <div>
               <button
                 type="button"
@@ -599,7 +718,7 @@ export function LoginPageView({
                     oidcDetailsOpen && 'rotate-90'
                   )}
                 />
-                <span>{t('查看 OIDC 授权参数', 'View OIDC authorization parameters')}</span>
+                <span>{t('OIDC 授权参数', 'OIDC Parameters')}</span>
               </button>
 
               <AnimatePresence initial={false}>
@@ -609,12 +728,12 @@ export function LoginPageView({
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.18, ease: EASE_QUINT }}
+                    transition={{ duration: 0.16, ease: EASE_QUINT }}
                     className="overflow-hidden"
                   >
                     <div className="mt-2.5 pt-2.5 border-t border-border space-y-1.5 text-[11.5px]">
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-muted-foreground">Grant / Challenge</span>
+                        <span className="text-muted-foreground">Grant</span>
                         <span className="font-num text-foreground/85">authorization_code · S256</span>
                       </div>
                       <div className="flex items-center justify-between gap-3">
@@ -622,7 +741,7 @@ export function LoginPageView({
                         <span className="font-num text-foreground/85 truncate">{activeSite.scope}</span>
                       </div>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-muted-foreground">Redirect URI</span>
+                        <span className="text-muted-foreground">Callback</span>
                         <span className="font-num text-foreground/85 truncate">
                           {activeSite.redirectUri}
                         </span>
@@ -637,8 +756,8 @@ export function LoginPageView({
 
         {/* Quiet Single-Line Footer */}
         <footer className="flex items-center justify-between text-[11.5px] text-muted-foreground">
-          <span>WAC-IIoT Console</span>
-          <span className="font-num">Flare IAM · OIDC PKCE</span>
+          <span>WAC-IIoT</span>
+          <span className="font-num">PKCE · S256</span>
         </footer>
       </main>
     </div>
