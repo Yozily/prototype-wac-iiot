@@ -55,6 +55,13 @@ import {
 import { ThreePaneShell, type BreadcrumbItem } from './components/shell/ThreePaneShell';
 import { CommandPaletteModal } from './components/shell/CommandPaletteModal';
 import {
+  AccountSettingsModal,
+  SignOutConfirmModal,
+  SignedOutGate,
+  type AccountSettingsTab,
+  type UserAccountProfile,
+} from './components/shell/AccountSessionModals';
+import {
   AuditLogInspector,
   NewSpaceModal,
   PlatformAuditView,
@@ -117,6 +124,21 @@ function nowTimeStr() {
 }
 
 export default function App() {
+  // === Operator Account & Session State ===
+  const [userProfile, setUserProfile] = useState<UserAccountProfile>({
+    name: '刘博阳',
+    roleTitle: '华东运维主管',
+    systemRole: '平台治理员 · SpaceAdmin',
+    email: 'liuboyang@wac.io',
+    phone: '+86 138-0192-4410',
+    mfaDevice: 'YubiKey 5C NFC · #EC-0412',
+    alarmSoundEnabled: true,
+    compactDensity: false,
+  });
+  const [accountModalTab, setAccountModalTab] = useState<AccountSettingsTab | null>(null);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
+  const [signedOut, setSignedOut] = useState(false);
+
   // === Navigation State ===
   const [scope, setScope] = useState<NavScope>('platform');
   const [level1Route, setLevel1Route] = useState<Level1Route>('spaces');
@@ -1343,6 +1365,21 @@ export default function App() {
     );
   };
 
+  if (signedOut) {
+    return (
+      <SignedOutGate
+        profile={userProfile}
+        onSignIn={(email) => {
+          if (email && email !== userProfile.email) {
+            setUserProfile((prev) => ({ ...prev, email }));
+          }
+          setSignedOut(false);
+          showToast(`欢迎回来，${userProfile.name}（硬件 MFA 会话已建立）`);
+        }}
+      />
+    );
+  }
+
   return (
     <>
       <ThreePaneShell
@@ -1375,6 +1412,9 @@ export default function App() {
           if (route !== 'devices') setWorkbenchDeviceId(null);
         }}
         onOpenCommandPalette={() => setCommandOpen(true)}
+        userProfile={userProfile}
+        onOpenAccountSettings={(tab = 'profile') => setAccountModalTab(tab)}
+        onRequestSignOut={() => setSignOutConfirmOpen(true)}
         inspectorContent={inspectorContent}
         toastMessage={toastMessage}
       >
@@ -1584,6 +1624,26 @@ export default function App() {
           });
           setLevel2Route('settings-sharing');
           showToast(`已提交 ${conflictCh.endpoint} 跨空间只读共享申请，并跳转至共享审批页`);
+        }}
+      />
+      {/* Operator Account Settings & Sign-Out Confirmation Modals */}
+      <AccountSettingsModal
+        open={Boolean(accountModalTab)}
+        initialTab={accountModalTab ?? 'profile'}
+        profile={userProfile}
+        onClose={() => setAccountModalTab(null)}
+        onSaveProfile={(next) => setUserProfile(next)}
+        onNotify={showToast}
+      />
+
+      <SignOutConfirmModal
+        open={signOutConfirmOpen}
+        profile={userProfile}
+        onClose={() => setSignOutConfirmOpen(false)}
+        onConfirm={() => {
+          setSignOutConfirmOpen(false);
+          setInspectorOpen(false);
+          setSignedOut(true);
         }}
       />
     </>

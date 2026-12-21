@@ -7,6 +7,7 @@ import {
   Boxes,
   Check,
   ChevronDown,
+  ChevronExpandY,
   ChevronRight,
   Cpu,
   FileCode2,
@@ -16,12 +17,15 @@ import {
   HardDrive,
   History,
   KeyRound,
+  Keyboard,
   Layers,
+  Logout,
   Moon,
   Network,
   PanelLeftClose,
   PanelLeftOpen,
   PlugZap,
+  Profile,
   Radio,
   RefreshCcw,
   Search,
@@ -49,6 +53,7 @@ import { Sheet } from '../ui/sheet';
 import { cn } from '../../lib/utils';
 import { computeScopeTransitionDirection } from '../../utils/iiotLogic';
 import type { ThemeMode } from '../../utils/visualMetrics';
+import type { AccountSettingsTab, UserAccountProfile } from './AccountSessionModals';
 
 export interface BreadcrumbItem {
   label: string;
@@ -185,6 +190,9 @@ export function ThreePaneShell({
   onSwitchSpace,
   onSelectLevel2,
   onOpenCommandPalette,
+  userProfile,
+  onOpenAccountSettings,
+  onRequestSignOut,
   inspectorContent,
   toastMessage,
   children,
@@ -215,6 +223,9 @@ export function ThreePaneShell({
   onSwitchSpace: (spaceId: string) => void;
   onSelectLevel2: (route: Level2Route) => void;
   onOpenCommandPalette: () => void;
+  userProfile: UserAccountProfile;
+  onOpenAccountSettings: (tab?: AccountSettingsTab) => void;
+  onRequestSignOut: () => void;
   inspectorContent: React.ReactNode;
   toastMessage?: string | null;
   children: React.ReactNode;
@@ -595,9 +606,54 @@ export function ThreePaneShell({
                       transition={{ duration: 0.16, ease: EASE_QUINT }}
                       className="absolute left-0 right-0 top-[38px] z-40 rounded-[10px] bg-popover border border-border shadow-xs py-1.5"
                     >
-                      <div className="px-2.5 pb-1 text-[11px] font-medium text-muted-foreground">
-                        {t('切换项目空间', 'Switch Workspace')}
+                      {/* Top-anchored Platform Overview item (aligned 18px badge with space orbs below) */}
+                      <div className="px-1">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setSwitcherOpen(false);
+                            if (scope === 'space') {
+                              onReturnToPlatform();
+                            } else {
+                              onSelectLevel1('spaces');
+                            }
+                          }}
+                          className={cn(
+                            'w-full px-2 py-1.5 rounded-[6px] flex items-center justify-between gap-2 text-left text-[12px] transition-colors duration-150 group cursor-pointer',
+                            scope === 'platform'
+                              ? 'bg-accent/80 font-medium text-foreground'
+                              : 'text-foreground font-medium hover:bg-accent/70'
+                          )}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            {scope === 'space' ? (
+                              <span className="w-[18px] h-[18px] rounded-[5px] bg-secondary border border-border group-hover:bg-background group-hover:border-border-hover inline-flex items-center justify-center shrink-0 transition-colors">
+                                <ArrowLeft className="w-3 h-3 text-muted-foreground group-hover:text-foreground group-hover:-translate-x-0.5 transition-all duration-150" />
+                              </span>
+                            ) : (
+                              <span className="w-[18px] h-[18px] rounded-[5px] bg-primary text-primary-foreground inline-flex items-center justify-center shrink-0">
+                                <span className="w-2 h-2 rounded-full bg-gradient-to-tr from-[#38BDF8] via-[#60A5FA] to-[#A78BFA]" />
+                              </span>
+                            )}
+                            <span className="truncate">
+                              {scope === 'space'
+                                ? t('返回平台总览', 'Platform Overview')
+                                : t('WAC-IIoT 平台总览', 'WAC-IIoT Overview')}
+                            </span>
+                          </span>
+                          {scope === 'platform' ? (
+                            <Check className="w-3.5 h-3.5 text-jewel-cobalt shrink-0" />
+                          ) : (
+                            <span className="text-[10.5px] text-muted-foreground font-normal shrink-0">
+                              {t('平台', 'Root')}
+                            </span>
+                          )}
+                        </button>
                       </div>
+
+                      <div className="my-1.5 border-t border-border" />
+
                       <div className="space-y-0.5 px-1">
                         {spaces.map((sp) => {
                           const isCurrent = scope === 'space' && sp.id === activeSpace.id;
@@ -638,28 +694,6 @@ export function ThreePaneShell({
                           );
                         })}
                       </div>
-
-                      {scope === 'space' && (
-                        <>
-                          <div className="my-1.5 border-t border-border" />
-                          <div className="px-1">
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setSwitcherOpen(false);
-                                onReturnToPlatform();
-                              }}
-                              className="w-full px-2 py-1.5 rounded-[6px] flex items-center gap-2 text-left text-[12px] text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors duration-150 group cursor-pointer"
-                            >
-                              <ArrowLeft className="w-3.5 h-3.5 text-muted-foreground group-hover:text-foreground group-hover:-translate-x-0.5 transition-all duration-150 shrink-0" />
-                              <span className="truncate font-medium">
-                                {t('返回平台总览', 'Platform Overview')}
-                              </span>
-                            </button>
-                          </div>
-                        </>
-                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -929,54 +963,147 @@ export function ThreePaneShell({
               </AnimatePresence>
             </nav>
 
-            {/* Fixed Bottom User Profile (Locked across EVERY page, zero top divider) */}
+            {/* Fixed Bottom User Profile Trigger & Action Menu (Locked across EVERY page, zero top divider) */}
             <div className="p-2.5 relative" ref={profileRef}>
-              <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[8px] hover:bg-sidebar-accent/60 transition-colors duration-150">
-                <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={profileMenuOpen}
+                aria-label={t('打开用户菜单', 'Open user menu')}
+                onClick={() => setProfileMenuOpen((v) => !v)}
+                className={cn(
+                  'w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-[9px] text-left transition-colors duration-150 cursor-pointer',
+                  profileMenuOpen
+                    ? 'bg-sidebar-accent text-foreground'
+                    : 'hover:bg-sidebar-accent/70 text-foreground'
+                )}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
                   <EntityOrb preset="aurora" size="sm" />
-                  <div className="min-w-0">
-                    <div className="text-[12px] font-medium text-foreground truncate">
-                      {t('刘博阳 · 华东运维主管', 'Boyang Liu · East Ops')}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground font-num truncate">
-                      liuboyang@wac.io
-                    </div>
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t('账号与安全设置', 'Account & Security')}
-                  onClick={() => setProfileMenuOpen((v) => !v)}
-                  className="shrink-0"
-                >
-                  <Settings className="w-[15px] h-[15px]" />
-                </Button>
-              </div>
+                  <span className="min-w-0">
+                    <span className="block text-[12px] font-medium text-foreground truncate">
+                      {locale === 'zh-CN'
+                        ? `${userProfile.name} · ${userProfile.roleTitle}`
+                        : `${userProfile.name} · East Ops`}
+                    </span>
+                    <span className="block text-[11px] text-muted-foreground font-num truncate">
+                      {userProfile.email}
+                    </span>
+                  </span>
+                </span>
+                <ChevronExpandY className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              </button>
 
               <AnimatePresence>
                 {profileMenuOpen && (
                   <motion.div
                     key="profile-popover"
+                    role="menu"
+                    aria-label={t('账号与安全设置', 'Account & Security')}
                     initial={{ opacity: 0, y: 6, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.98 }}
                     transition={{ duration: 0.16, ease: EASE_QUINT }}
-                    className="absolute bottom-[58px] left-2.5 right-2.5 z-40 rounded-[10px] bg-popover border border-border shadow-xs p-3 space-y-2"
+                    className="absolute bottom-[60px] left-2 right-2 z-50 rounded-[11px] bg-popover border border-border shadow-md p-1.5 space-y-1"
                   >
-                    <div className="text-[12px] font-semibold text-foreground">
-                      {t('当前登录会话', 'Active Session')}
+                    {/* Compact Identity Header */}
+                    <div className="px-2 py-1.5 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[12px] font-semibold text-foreground truncate">
+                          {userProfile.name}
+                        </div>
+                        <div className="text-[10.5px] text-muted-foreground truncate">
+                          {userProfile.systemRole}
+                        </div>
+                      </div>
+                      <span
+                        title={t('二次认证：硬件 MFA 令牌已绑定')}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-jewel-emerald-soft text-jewel-emerald text-[10px] font-medium shrink-0"
+                      >
+                        <ShieldCheck weight="Filled" className="w-2.5 h-2.5" />
+                        <span>MFA</span>
+                      </span>
                     </div>
-                    <div className="text-[11px] text-muted-foreground space-y-1">
-                      <div>{t('角色：平台治理员 / SpaceAdmin')}</div>
-                      <div>{t('二次认证：硬件 MFA 令牌已绑定')}</div>
-                      <div>{t('审计追踪：全操作不可篡改签名')}</div>
+
+                    <div className="border-t border-border" />
+
+                    {/* Navigation & Settings Actions */}
+                    <div className="space-y-0.5">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setProfileMenuOpen(false);
+                          onOpenAccountSettings('profile');
+                        }}
+                        className="w-full h-8 px-2 rounded-[7px] flex items-center gap-2 text-[12px] text-foreground/90 hover:bg-sidebar-accent hover:text-foreground transition-colors cursor-pointer"
+                      >
+                        <Profile className="w-[14px] h-[14px] text-muted-foreground shrink-0" />
+                        <span className="truncate">{t('个人资料与安全')}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setProfileMenuOpen(false);
+                          onOpenAccountSettings('preferences');
+                        }}
+                        className="w-full h-8 px-2 rounded-[7px] flex items-center gap-2 text-[12px] text-foreground/90 hover:bg-sidebar-accent hover:text-foreground transition-colors cursor-pointer"
+                      >
+                        <Settings className="w-[14px] h-[14px] text-muted-foreground shrink-0" />
+                        <span className="truncate">{t('工作台偏好设置')}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setProfileMenuOpen(false);
+                          if (scope === 'space') {
+                            onSelectLevel2('settings-members');
+                          } else {
+                            onSelectLevel1('platform-audit');
+                          }
+                        }}
+                        className="w-full h-8 px-2 rounded-[7px] flex items-center gap-2 text-[12px] text-foreground/90 hover:bg-sidebar-accent hover:text-foreground transition-colors cursor-pointer"
+                      >
+                        {scope === 'space' ? (
+                          <Users className="w-[14px] h-[14px] text-muted-foreground shrink-0" />
+                        ) : (
+                          <ShieldCheck className="w-[14px] h-[14px] text-muted-foreground shrink-0" />
+                        )}
+                        <span className="truncate">
+                          {scope === 'space' ? t('成员与角色') : t('全平台审计')}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setProfileMenuOpen(false);
+                          onOpenCommandPalette();
+                        }}
+                        className="w-full h-8 px-2 rounded-[7px] flex items-center justify-between gap-2 text-[12px] text-foreground/90 hover:bg-sidebar-accent hover:text-foreground transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <Keyboard className="w-[14px] h-[14px] text-muted-foreground shrink-0" />
+                          <span className="truncate">{t('快捷键与全局快搜')}</span>
+                        </span>
+                        <kbd className="font-num text-[10px] leading-none text-muted-foreground px-1.5 py-0.5 rounded-[4px] bg-secondary border border-border shrink-0">
+                          ⌘K
+                        </kbd>
+                      </button>
                     </div>
-                    <div className="pt-1 space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+
+                    <div className="border-t border-border" />
+
+                    {/* Inline Unified Appearance & Language Quick Controls */}
+                    <div className="px-1.5 py-1 space-y-1.5">
+                      <div className="flex items-center justify-between text-[10.5px] text-muted-foreground px-0.5">
                         <span>{t('外观主题')}</span>
-                        <span className="text-[10.5px]">
+                        <span>
                           {theme === 'system'
                             ? `${t('跟随系统')} · ${resolvedTheme === 'dark' ? t('夜间') : t('日间')}`
                             : theme === 'dark'
@@ -1022,23 +1149,38 @@ export function ThreePaneShell({
                           );
                         })}
                       </div>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={toggleLocale}
+                        className="w-full h-7 px-1.5 rounded-[6px] flex items-center justify-between text-[11.5px] text-muted-foreground hover:bg-sidebar-accent hover:text-foreground transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <Globe className="w-3.5 h-3.5 text-jewel-indigo shrink-0" />
+                          <span>{t('界面语言')}</span>
+                        </span>
+                        <span className="font-num text-[11px] text-foreground/80">
+                          {locale === 'zh-CN' ? '简体中文' : 'English'}
+                        </span>
+                      </button>
                     </div>
-                    <Button
+
+                    <div className="border-t border-border" />
+
+                    {/* Destructive Sign Out */}
+                    <button
                       type="button"
-                      variant="outline"
-                      size="sm"
+                      role="menuitem"
                       onClick={() => {
                         setProfileMenuOpen(false);
-                        if (scope === 'space') {
-                          onSelectLevel2('settings-members');
-                        } else {
-                          onSelectLevel1('platform-audit');
-                        }
+                        onRequestSignOut();
                       }}
-                      className="w-full"
+                      className="w-full h-8 px-2 rounded-[7px] flex items-center gap-2 text-[12px] font-medium text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
                     >
-                      {scope === 'space' ? t('前往空间成员与权限') : t('查看全平台审计记录')}
-                    </Button>
+                      <Logout className="w-[14px] h-[14px] shrink-0" />
+                      <span>{t('退出登录')}</span>
+                    </button>
                   </motion.div>
                 )}
               </AnimatePresence>
